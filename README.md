@@ -9,13 +9,15 @@
 | --- | :---: | :---: | :---: | --- |
 | 📱 **Phone** (Android) | ![Android version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-version.json) | ![Android date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-date.json) | ![Android downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-downloads.json) | [Download the APK](https://github.com/vidgame/Track/releases/latest) |
 | 💻 **PC** (Windows) | ![PC version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-version.json) | ![PC date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-date.json) | ![PC downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-downloads.json) | [Download for PC](https://github.com/vidgame/Track/releases?q=pc-v&expanded=true) |
-| 🌐 **Web** (PWA, 1.0 RC) | ![Web version](https://img.shields.io/github/package-json/v/vidgame/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/vidgame/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://vidgame.github.io/Track/) |
+| 🌐 **Web** (PWA, 1.0 RC) | ![Web version](https://img.shields.io/github/package-json/v/vidgame/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/vidgame/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://track.norlide.com/app/) |
 
 [![Last update](https://img.shields.io/github/last-commit/vidgame/Track/main?label=last%20update)](https://github.com/vidgame/Track/commits/main)
 [![CI](https://img.shields.io/github/actions/workflow/status/vidgame/Track/ci.yml?branch=main&label=CI)](https://github.com/vidgame/Track/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/vidgame/Track?label=license)](LICENSE)
 
 </div>
+
+**Website: [track.norlide.com](https://track.norlide.com/)** · Made by [Norlide](https://norlide.com/)
 
 Android workout tracker (sessions, records, goals, step counter, Firebase cloud backup) and its PC companion `track-desktop` (native Rust application).
 
