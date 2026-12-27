@@ -24,8 +24,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -107,66 +107,58 @@ internal fun DraggableTimerBubble(
             .fillMaxSize()
             .zIndex(20f)
             .onSizeChanged { containerSize = it }
-            .pointerInput(containerSize, bubbleSize) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val bubbleBounds = Rect(
-                        currentBubbleOffset.x,
-                        currentBubbleOffset.y,
-                        currentBubbleOffset.x + bubbleSize.width,
-                        currentBubbleOffset.y + bubbleSize.height
-                    )
-                    if (!bubbleBounds.contains(down.position)) return@awaitEachGesture
-                    val pointerId = down.id
-
-                    val tapResult = withTimeoutOrNull(500L) {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
-                            if (change.changedToUpIgnoreConsumed()) {
-                                return@withTimeoutOrNull !change.isConsumed
-                            }
-                        }
-                    }
-
-                    if (tapResult == true) {
-                        onOpenTimer()
-                        return@awaitEachGesture
-                    }
-                    if (tapResult != null) return@awaitEachGesture
-
-                    bubbleOffsetPx = currentBubbleOffset
-                    var lastPosition = down.position
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
-                        val currentPosition = change.position
-                        val delta = currentPosition - lastPosition
-                        if (delta != Offset.Zero) {
-                            val currentOffset = bubbleOffsetPx ?: bubbleOffset
-                            val marginPx = with(density) { 12.dp.toPx() }
-                            val maxX = (containerSize.width - bubbleSize.width - marginPx * 2f).coerceAtLeast(0f)
-                            val maxY = (containerSize.height - bubbleSize.height - marginPx * 2f).coerceAtLeast(0f)
-                            val nextX = (currentOffset.x + delta.x).coerceIn(marginPx, marginPx + maxX)
-                            val nextY = (currentOffset.y + delta.y).coerceIn(marginPx, marginPx + maxY)
-                            bubbleOffsetPx = Offset(nextX, nextY)
-                            lastPosition = currentPosition
-                        }
-                        if (change.changedToUpIgnoreConsumed()) {
-                            val finalOffset = bubbleOffsetPx ?: bubbleOffset
-                            bubblePosition.value = offsetToNormalized(finalOffset)
-                            saveTimerBubblePosition(prefs, bubblePosition.value)
-                            bubbleOffsetPx = null
-                            break
-                        }
-                    }
-                }
-            }
     ) {
         Box(
             modifier = Modifier
                 .offset { IntOffset(bubbleOffset.x.roundToInt(), bubbleOffset.y.roundToInt()) }
                 .onSizeChanged { bubbleSize = it }
+                // Sur la bulle seule : posé sur le conteneur plein écran, il prenait tous les appuis de l'onglet.
+                .pointerInput(containerSize, bubbleSize) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val pointerId = down.id
+
+                        val tapResult = withTimeoutOrNull(500L) {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
+                                if (change.changedToUpIgnoreConsumed()) {
+                                    return@withTimeoutOrNull !change.isConsumed
+                                }
+                            }
+                        }
+
+                        if (tapResult == true) {
+                            onOpenTimer()
+                            return@awaitEachGesture
+                        }
+                        if (tapResult != null) return@awaitEachGesture
+
+                        bubbleOffsetPx = currentBubbleOffset
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == pointerId } ?: continue
+                            // La bulle se déplace sous le doigt : l'écart se mesure entre deux événements, pas depuis l'appui.
+                            val delta = change.positionChangeIgnoreConsumed()
+                            if (delta != Offset.Zero) {
+                                val currentOffset = bubbleOffsetPx ?: bubbleOffset
+                                val marginPx = with(density) { 12.dp.toPx() }
+                                val maxX = (containerSize.width - bubbleSize.width - marginPx * 2f).coerceAtLeast(0f)
+                                val maxY = (containerSize.height - bubbleSize.height - marginPx * 2f).coerceAtLeast(0f)
+                                val nextX = (currentOffset.x + delta.x).coerceIn(marginPx, marginPx + maxX)
+                                val nextY = (currentOffset.y + delta.y).coerceIn(marginPx, marginPx + maxY)
+                                bubbleOffsetPx = Offset(nextX, nextY)
+                            }
+                            if (change.changedToUpIgnoreConsumed()) {
+                                val finalOffset = bubbleOffsetPx ?: bubbleOffset
+                                bubblePosition.value = offsetToNormalized(finalOffset)
+                                saveTimerBubblePosition(prefs, bubblePosition.value)
+                                bubbleOffsetPx = null
+                                break
+                            }
+                        }
+                    }
+                }
                 // Le glisser n'est pas accessible avec TalkBack : mêmes possibilités par actions.
                 .semantics(mergeDescendants = false) {
                     contentDescription = tr("Minuteur de repos : %s, %s", timeText, stateText)
