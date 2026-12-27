@@ -141,3 +141,9 @@ TRACK continue d'évoluer avec toi. Et ce n'est que le début ! 🚀
 - Un favori retiré ne revient plus après une synchronisation quand une série a un RIR ou un RPE.
 - Mode pro : la performance tient compte du RIR ou du RPE, comme le 1RM estimé. 70 kg × 6 à RPE 8 et 70 kg × 8 à RPE 10 affichent la même performance. Certains records, médailles et objectifs peuvent donc changer.
 - Tes photos de physique ne partent plus dans la sauvegarde Google du téléphone.
+
+## Version 1.4.3
+
+**Nouveautés de la version 1.4.3**
+
+- Minuteur de repos : l'accueil et les records répondent de nouveau normalement quand la bulle du minuteur est affichée. Avant, seules la bulle et la barre du bas réagissaient.
