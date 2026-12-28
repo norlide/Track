@@ -42,12 +42,17 @@ export function resolveCloudConfig(text: string | undefined): CloudConfig | null
   return value ? parseCloudConfig(value) : { ...TRACK_FIREBASE_WEB_CONFIG };
 }
 
+/** Custom domains connected to a project's Firebase Hosting site: they serve the sign-in helper pages too. */
+const CUSTOM_HOSTS: Readonly<Record<string, string>> = { "track.norlide.com": "track-44dc4" };
+
 /**
- * The sign-in helper pages (`/__/auth/…`) are served by every Firebase Hosting domain of the project. When the site
- * itself is on one of them, its own domain is used: the sign-in stays on the same site, so redirect sign-in works
- * even where third-party storage is blocked (Safari, iPhone, installed app, Chrome without third-party cookies).
+ * The sign-in helper pages (`/__/auth/…`) are served by every Firebase Hosting domain of the project, custom ones
+ * included (CUSTOM_HOSTS). When the site itself is on one of them, its own domain is used: the sign-in stays on the
+ * same site, so redirect sign-in works even where third-party storage is blocked (Safari, iPhone, installed app,
+ * Chrome without third-party cookies).
  */
 export function authDomainFor(config: CloudConfig, hostname: string): string {
+  if (Object.hasOwn(CUSTOM_HOSTS, hostname) && CUSTOM_HOSTS[hostname] === config.projectId) return hostname;
   return hostname === `${config.projectId}.web.app` || hostname === `${config.projectId}.firebaseapp.com` ? hostname : config.authDomain;
 }
 
