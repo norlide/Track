@@ -5,13 +5,14 @@ import { categoryOf } from "../domain/catalog.ts";
 import { liftShareData, liftShareFileName, type LiftShareData } from "../domain/share.ts";
 import { openDialog } from "./dialogs.ts";
 import { $, esc, icon, toast, type IconName } from "./dom.ts";
+import { LOCALE, tr } from "../i18n.ts";
 
 const WIDTH = 1080, HEIGHT = 810;
 const FONT = 'Roboto, "Segoe UI", system-ui, sans-serif';
 const ACCENT = "#00E5FF";
 // Material "EmojiEvents" silhouette, as res/drawable/ic_share_trophy.xml (24 × 24 viewport).
 const TROPHY = "M19,4h-4V2H9v2H5c-1.1,0 -2,0.9 -2,2v1c0,2.55 1.92,4.63 4.39,4.94C8.02,13.44 9.37,14.57 11,14.9V18H7v2h10v-2h-4v-3.1c1.63,-0.33 2.98,-1.46 3.61,-2.96C19.08,11.63 21,9.55 21,7V6c0,-1.1 -0.9,-2 -2,-2zM5,7V6h2v3.82C5.84,9.4 5,8.3 5,7zM19,7c0,1.3 -0.84,2.4 -2,2.82V6h2v1z";
-const longDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const longDate = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" });
 
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 /** Loads an image once; a missing one is simply left out of the card. */
@@ -84,7 +85,7 @@ export async function renderLiftShareCard(canvas: HTMLCanvasElement, data: LiftS
     ctx.fillText(value, x, y);
   };
   ctx.textBaseline = "alphabetic";
-  text(data.category.toLocaleUpperCase("fr-FR"), 94, 87, 25, accent, true, 620);
+  text(tr(data.category).toLocaleUpperCase(LOCALE), 94, 87, 25, accent, true, 620);
   ctx.font = `bold 46px ${FONT}`;
   ctx.fillStyle = "#FAFAFA";
   wrap(ctx, data.exerciseName, 900, 3).forEach((line, i) => ctx.fillText(line, 94, 112 + 43 + i * 54));
@@ -114,7 +115,7 @@ export async function renderLiftShareCard(canvas: HTMLCanvasElement, data: LiftS
   ctx.fillStyle = "#34343A";
   ctx.fillRect(62, 662, 956, 2);
   if (logo) ctx.drawImage(logo, 62, 699, 270, 270 * logo.height / logo.width);
-  text("CHAQUE RÉPÉTITION COMPTE", 493, 751, 22, "#A1A1AA", true, 525);
+  text(tr("CHAQUE RÉPÉTITION COMPTE"), 493, 751, 22, "#A1A1AA", true, 525);
 }
 
 const jpeg = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) =>
@@ -138,19 +139,19 @@ export function liftShareDialog(exercise: Exercise, record: WorkoutRecord, isPer
       <span class="toggle"><input type="checkbox" role="switch" name="${name}" aria-label="${label}"${on ? " checked" : ""}><i></i></span></label>`;
   openDialog(`<div class="share-sheet">
       <div class="share-top">
-        <button type="button" class="icon-btn" data-close aria-label="Retour">${icon("back")}</button>
-        <h3>Aperçu du partage</h3>
+        <button type="button" class="icon-btn" data-close aria-label="${tr("Retour")}">${icon("back")}</button>
+        <h3>${tr("Aperçu du partage")}</h3>
       </div>
-      <div class="share-preview"><canvas role="img" aria-label="${esc(`Carte : ${data.exerciseName}, ${data.load}, ${data.repetitions}`)}"></canvas></div>
+      <div class="share-preview"><canvas role="img" aria-label="${esc(tr("Carte : {0}, {1}, {2}", data.exerciseName, data.load, data.repetitions))}"></canvas></div>
       <div class="share-options">
-        ${toggle("date", "Afficher la date", "calendar", showDate)}
-        ${isPersonalRecord ? toggle("badge", "Badge record perso", "trophy", showBadge) : ""}
+        ${toggle("date", tr("Afficher la date"), "calendar", showDate)}
+        ${isPersonalRecord ? toggle("badge", tr("Badge record perso"), "trophy", showBadge) : ""}
       </div>
-      ${exercise.isBodyweight ? `<p class="muted share-privacy">Votre poids reste privé : seuls le lest (+) ou l’assistance (−) sont partagés.</p>` : ""}
+      ${exercise.isBodyweight ? `<p class="muted share-privacy">${tr("Votre poids reste privé : seuls le lest (+) ou l’assistance (−) sont partagés.")}</p>` : ""}
       <p class="share-status" role="status"></p>
       <div class="share-actions">
-        <button type="button" class="btn" data-save disabled>${icon("download")} Enregistrer</button>
-        <button type="button" class="btn primary" data-share disabled>${icon("share")} Partager</button>
+        <button type="button" class="btn" data-save disabled>${icon("download")} ${tr("Enregistrer")}</button>
+        <button type="button" class="btn primary" data-share disabled>${icon("share")} ${tr("Partager")}</button>
       </div>
     </div>`, d => {
     d.classList.add("share-dialog");
@@ -164,7 +165,7 @@ export function liftShareDialog(exercise: Exercise, record: WorkoutRecord, isPer
       setBusy(true);
       drawing = renderLiftShareCard(canvas, data, showDate, showBadge)
         .then(() => setBusy(false))
-        .catch(() => say("Impossible de créer l’aperçu. Fermez puis réessayez.", "bad"));
+        .catch(() => say(tr("Impossible de créer l’aperçu. Fermez puis réessayez."), "bad"));
     };
     draw();
     d.querySelector<HTMLInputElement>("[name=date]")?.addEventListener("change", e => { showDate = (e.target as HTMLInputElement).checked; say(""); draw(); });
@@ -175,8 +176,8 @@ export function liftShareDialog(exercise: Exercise, record: WorkoutRecord, isPer
       try {
         await drawing;
         download(await jpeg(canvas), liftShareFileName(data));
-        say("Image enregistrée", "ok");
-      } catch { say("Impossible d’enregistrer l’image.", "bad"); }
+        say(tr("Image enregistrée"), "ok");
+      } catch { say(tr("Impossible d’enregistrer l’image."), "bad"); }
       finally { setBusy(false); }
     });
     buttons[1].addEventListener("click", async () => {
@@ -187,15 +188,15 @@ export function liftShareDialog(exercise: Exercise, record: WorkoutRecord, isPer
         const blob = await jpeg(canvas);
         const file = new File([blob], liftShareFileName(data), { type: "image/jpeg" });
         if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: "Partager ma performance" });
+          await navigator.share({ files: [file], title: tr("Partager ma performance") });
         } else {
           // Desktop browsers often cannot share files: the image is saved instead, ready to be sent.
           download(blob, file.name);
-          toast("Partage d’image indisponible ici : l’image a été enregistrée.");
-          say("Image enregistrée", "ok");
+          toast(tr("Partage d’image indisponible ici : l’image a été enregistrée."));
+          say(tr("Image enregistrée"), "ok");
         }
       } catch (e) {
-        if ((e as Error).name !== "AbortError") say("Impossible d’ouvrir le partage. Réessayez.", "bad");
+        if ((e as Error).name !== "AbortError") say(tr("Impossible d’ouvrir le partage. Réessayez."), "bad");
       } finally { setBusy(false); }
     });
   });

@@ -2,6 +2,7 @@
 // installed, "Open with Track" on a .json file (file_handlers in the manifest, read through window.launchQueue).
 import { importFile } from "./profile.ts";
 import { toast } from "./dom.ts";
+import { tr } from "../i18n.ts";
 
 interface LaunchParams { files?: readonly FileSystemFileHandle[] }
 declare global { interface Window { launchQueue?: { setConsumer(consumer: (params: LaunchParams) => void): void } } }
@@ -23,7 +24,7 @@ export function acceptFiles() {
   zone.className = "drop-zone";
   zone.hidden = true;
   zone.setAttribute("aria-hidden", "true");
-  zone.innerHTML = `<p><strong>Dépose ton export Track</strong><span>Le fichier JSON de l’app (Profil → Exporter mes données)</span></p>`;
+  zone.innerHTML = `<p><strong>${tr("Dépose ton export Track")}</strong><span>${tr("Le fichier JSON de l’app (Profil → Exporter mes données)")}</span></p>`;
   document.body.append(zone);
   // dragenter and dragleave fire for every element crossed: count them to know when the file leaves the window.
   let depth = 0;
@@ -50,12 +51,12 @@ export function acceptFiles() {
     hide();
     const files = [...event.dataTransfer?.files ?? []];
     if (!files.length || !ready()) return;
-    if (files.length > 1) toast("Un seul fichier à la fois : seul le premier est importé.");
+    if (files.length > 1) toast(tr("Un seul fichier à la fois : seul le premier est importé."));
     void open(files[0]);
   });
   addEventListener("dragend", hide);
   window.launchQueue?.setConsumer(params => {
     const handle = params.files?.[0];
-    if (handle) void handle.getFile().then(open, () => toast("Ce fichier ne peut pas être lu."));
+    if (handle) void handle.getFile().then(open, () => toast(tr("Ce fichier ne peut pas être lu.")));
   });
 }

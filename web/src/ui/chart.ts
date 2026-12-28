@@ -1,7 +1,8 @@
-// The exercise charts (WorkoutPlot in WorkoutChartUi.kt): a value header, a monotone curve with a soft area and
-// halo, rounded axis ticks, and a point selected by tapping (or with the arrow keys) anywhere above it.
+// The exercise charts (WorkoutPlot in WorkoutChartUi.kt): a value above, a monotone curve with a soft area, rounded
+// axis ticks, and a point selected by tapping (or with the arrow keys) anywhere above it.
 import { workoutChartScale, workoutChartTangents } from "../domain/chart.ts";
 import { esc, num } from "./dom.ts";
+import { tr } from "../i18n.ts";
 
 export interface PlotOptions {
   values: number[];
@@ -9,34 +10,30 @@ export interface PlotOptions {
   labels: Map<number, string>;
   accent: string;
   seriesLabel: string;
-  footer: string;
   /** Line under the big value, for the shown point (null: nothing selected). */
   header: (selected: number | null) => string;
   /** Big value of the shown point, "72,5 kg". */
   valueLabel: (index: number) => string;
-  summary?: string;
+  /** Under the big value while nothing is selected, in place of the header: "+20,5 kg en 3 mois". */
+  summary?: { text: string; tone: "up" | "down" | "" };
   /** Point shown while nothing is selected (the last one by default). */
   defaultIndex?: number;
   onSelect?: (index: number | null) => void;
-  testId?: string;
 }
 
-const HEIGHT = 184; // on phones; larger screens set --plot-h (styles.css)
-const RIGHT = 24, TOP = 12, BOTTOM = 30;
-const LABEL_CHAR = 5.9; // average width of a 10px label character, to keep labels apart without measuring
-const SURFACE = "#11161d";
-
-/** `#rrggbb` moved `amount` of the way to white (Compose lerp(accent, White, amount)). */
-const towardWhite = (hex: string, amount: number) => "#" + [1, 3, 5]
-  .map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - amount) + 255 * amount).toString(16).padStart(2, "0")).join("");
+const HEIGHT = 168; // on phones; larger screens set --plot-h (styles.css)
+const RIGHT = 12, TOP = 12, BOTTOM = 30;
+const LABEL_CHAR = 6.6; // average width of a 12px label character, to keep labels apart without measuring
+const SURFACE = "#18181b";
 
 const heightOf = (host: HTMLElement) => parseInt(getComputedStyle(host).getPropertyValue("--plot-h")) || HEIGHT;
 
-/** Draws the chart into `host` and keeps it sized to the host's width (and to the screen's --plot-h); returns a function that stops it. */
-export function mountPlot(host: HTMLElement, options: PlotOptions): () => void {
+/** Draws the curve into `host`, its value into `head`, and keeps it sized to the host's width (and to the screen's --plot-h); returns a function that stops it. */
+export function mountPlot(host: HTMLElement, head: HTMLElement, options: PlotOptions): () => void {
   let selected: number | null = null;
   const draw = () => {
     const hadFocus = host.contains(document.activeElement);
+    head.innerHTML = plotHead(options, selected);
     host.innerHTML = plotHtml(options, selected, Math.max(260, Math.round(host.clientWidth) || 340), heightOf(host));
     if (hadFocus) host.querySelector<SVGElement>("svg")?.focus();
   };
@@ -98,13 +95,19 @@ export function mountPlot(host: HTMLElement, options: PlotOptions): () => void {
   return () => { observer.disconnect(); removeEventListener("resize", resized); };
 }
 
-export function plotHtml(o: PlotOptions, selected: number | null, width: number, height = HEIGHT): string {
+function plotHead(o: PlotOptions, selected: number | null) {
+  const value = o.valueLabel(selected ?? o.defaultIndex ?? o.values.length - 1);
+  return `<b class="plot-value">${esc(value)}</b>${selected == null && o.summary
+    ? `<span class="plot-sub ${o.summary.tone}">${esc(o.summary.text)}</span>` : `<span class="plot-sub">${esc(o.header(selected))}</span>`}`;
+}
+
+function plotHtml(o: PlotOptions, selected: number | null, width: number, height = HEIGHT): string {
   const { values, accent } = o;
   if (!values.length) return "";
   const scale = workoutChartScale(values), range = scale.maximum - scale.minimum;
   const tangents = workoutChartTangents(values);
   const axisLabels = scale.ticks.toReversed().map(t => num(t));
-  const left = Math.max(44, Math.max(...axisLabels.map(l => l.length * LABEL_CHAR)) + 30);
+  const left = Math.max(34, Math.max(...axisLabels.map(l => l.length * LABEL_CHAR)) + 14);
   const bottom = height - BOTTOM, plotWidth = Math.max(0, width - left - RIGHT), plotHeight = bottom - TOP;
   const points = values.map((v, i) => ({
     x: left + (values.length === 1 ? 0.5 : i / (values.length - 1)) * plotWidth,
@@ -120,9 +123,8 @@ export function plotHtml(o: PlotOptions, selected: number | null, width: number,
   const marker = selected ?? o.defaultIndex ?? values.length - 1;
   const shown = points[marker];
   const grid = axisLabels.map((label, i) => {
-    const y = TOP + plotHeight * i / (axisLabels.length - 1), base = i === axisLabels.length - 1;
-    return `<line x1="${f(left)}" x2="${f(width - RIGHT)}" y1="${f(y)}" y2="${f(y)}" stroke="#fff" stroke-opacity="${base ? 0.1 : 0.065}" stroke-width=".75"${base ? "" : ' stroke-dasharray="3 5"'}/>
-      <text x="${f(left - 12)}" y="${f(y + 3)}" text-anchor="end">${esc(label)}</text>`;
+    const y = TOP + plotHeight * i / (axisLabels.length - 1);
+    return `<line x1="${f(left)}" x2="${width}" y1="${f(y)}" y2="${f(y)}" stroke="#fff" stroke-opacity=".07"/><text x="0" y="${f(y + 4)}">${esc(label)}</text>`;
   }).join("");
   let previousEnd = -Infinity;
   const xLabels = [...o.labels].sort((a, b) => a[0] - b[0]).map(([index, label]) => {
@@ -131,41 +133,23 @@ export function plotHtml(o: PlotOptions, selected: number | null, width: number,
     const w = label.length * LABEL_CHAR, x = Math.min(Math.max(0, p.x - w / 2), Math.max(0, width - w));
     if (x < previousEnd + 8) return "";
     previousEnd = x + w;
-    return `<text x="${f(x)}" y="${height - 9}">${esc(label)}</text>`;
+    return `<text x="${f(x)}" y="${height - 8}">${esc(label)}</text>`;
   }).join("");
   const dots = points.length <= 12 ? points.map((p, i) => i === marker ? "" :
     `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5" fill="${SURFACE}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="2" fill="${accent}" fill-opacity=".8"/>`).join("") : "";
   const value = o.valueLabel(marker);
   const id = `g${Math.random().toString(36).slice(2, 8)}`;
-  return `<div class="plot" style="--accent:${accent}"${o.testId ? ` data-testid="${esc(o.testId)}"` : ""}>
-    <div class="plot-head">
-      <span class="plot-series"><i></i>${esc(o.seriesLabel)}</span>
-      <div class="plot-value" aria-live="polite">${esc(value.replace(/ kg$/, ""))}${value.endsWith(" kg") ? "<small> kg</small>" : ""}</div>
-      <div class="plot-sub"><span>${esc(o.header(selected))}</span>${o.summary ? `<b class="plot-pill">${esc(o.summary)}</b>` : ""}</div>
-    </div>
-    <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" tabindex="0" role="img"
-      aria-label="${esc(`${o.seriesLabel}, ${o.header(selected)}, ${value}. ${values.length} points. Flèches gauche et droite pour parcourir.`)}"
+  return `<svg class="plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" tabindex="0" role="img"
+      aria-label="${esc(tr("{0}, {1}, {2}. {3} points. Flèches gauche et droite pour parcourir.", o.seriesLabel, o.header(selected), value, values.length))}"
       data-width="${width}" data-height="${height}" data-left="${f(left)}" data-x="${esc(JSON.stringify(points.map(p => Math.round(p.x))))}">
-      <defs>
-        <linearGradient id="${id}a" x1="0" x2="0" y1="${TOP}" y2="${bottom}" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="${accent}" stop-opacity=".22"/><stop offset=".5" stop-color="${accent}" stop-opacity=".06"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient>
-        <linearGradient id="${id}l" x1="${f(left)}" x2="${f(width - RIGHT)}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="${accent}" stop-opacity=".7"/><stop offset=".5" stop-color="${accent}"/><stop offset="1" stop-color="${towardWhite(accent, 0.25)}"/></linearGradient>
-      </defs>
+      <defs><linearGradient id="${id}" x1="0" x2="0" y1="${TOP}" y2="${bottom}" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="${accent}" stop-opacity=".32"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient></defs>
       ${grid}
-      ${points.length > 1 ? `<path d="${line}L${f(points.at(-1)!.x)},${f(bottom)}L${f(points[0].x)},${f(bottom)}Z" fill="url(#${id}a)"/>
-        <path d="${line}" fill="none" stroke="${accent}" stroke-opacity=".035" stroke-width="11" stroke-linecap="round"/>
-        <path d="${line}" fill="none" stroke="${accent}" stroke-opacity=".09" stroke-width="6" stroke-linecap="round"/>
-        <path d="${line}" fill="none" stroke="url(#${id}l)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
-      ${shown ? `<line x1="${f(shown.x)}" x2="${f(shown.x)}" y1="${f(shown.y)}" y2="${f(bottom)}" stroke="${accent}" stroke-opacity=".25" stroke-dasharray="3 5"/>` : ""}
+      ${points.length > 1 ? `<path d="${line}L${f(points.at(-1)!.x)},${f(bottom)}L${f(points[0].x)},${f(bottom)}Z" fill="url(#${id})"/>
+        <path d="${line}" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+      ${shown ? `<line x1="${f(shown.x)}" x2="${f(shown.x)}" y1="${f(shown.y)}" y2="${f(bottom)}" stroke="${accent}" stroke-opacity=".3" stroke-dasharray="3 5"/>` : ""}
       ${dots}
-      ${shown ? `<circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="12" fill="${accent}" fill-opacity=".08"/>
-        <circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="8" fill="${accent}" fill-opacity=".16"/>
-        <circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="5" fill="${SURFACE}"/>
-        <circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="3.5" fill="${accent}"/>
-        <circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="1.5" fill="#fff" fill-opacity=".95"/>` : ""}
+      ${shown ? `<circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="9" fill="${accent}" fill-opacity=".2"/><circle cx="${f(shown.x)}" cy="${f(shown.y)}" r="4.5" fill="#fafafa"/>` : ""}
       ${xLabels}
-    </svg>
-    <p class="plot-foot">${esc(o.footer)}</p>
-  </div>`;
+    </svg>`;
 }

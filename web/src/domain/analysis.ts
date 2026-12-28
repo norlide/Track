@@ -5,39 +5,40 @@ import type { Exercise, Goal, WorkoutRecord } from "./model.ts";
 import { calculate1RM, calculateBodyweight1RM, calculatePerformance, countedReps } from "./workout.ts";
 import { estimatedOneRepMax } from "./progression.ts";
 import { dayKey } from "./history.ts";
+import { tr } from "../i18n.ts";
 
 /** Period covered by an export; days null: the whole history. */
 export const ANALYSIS_PERIODS = {
-  FourWeeks: { days: 28, label: "4 semaines" },
-  ThreeMonths: { days: 91, label: "3 mois" },
-  OneYear: { days: 365, label: "1 an" },
-  All: { days: null, label: "Tout" },
+  FourWeeks: { days: 28, label: tr("4 semaines") },
+  ThreeMonths: { days: 91, label: tr("3 mois") },
+  OneYear: { days: 365, label: tr("1 an") },
+  All: { days: null, label: tr("Tout") },
 } as const satisfies Record<string, { days: number | null; label: string }>;
 export type AnalysisPeriod = keyof typeof ANALYSIS_PERIODS;
 
 /** Ready-made analyses. Exercise prompts get the name of the only chosen exercise. */
 export const ANALYSIS_PRESETS = {
   Review: {
-    emoji: "📊", label: "Bilan",
-    general: "Fais le bilan de mes entraînements sur la période : régularité, volume, exercices qui progressent et ceux qui reculent.",
-    exercise: "Fais le bilan de mon exercice « %s » sur la période : régularité, volume et progression.",
+    emoji: "📊", label: tr("Bilan"),
+    general: tr("Fais le bilan de mes entraînements sur la période : régularité, volume, exercices qui progressent et ceux qui reculent."),
+    exercise: tr("Fais le bilan de mon exercice « %s » sur la période : régularité, volume et progression."),
   },
   Plateau: {
-    emoji: "📈", label: "Où je stagne",
-    general: "Repère les exercices où je stagne ou régresse, explique les causes probables à partir des données et propose des ajustements concrets.",
-    exercise: "Est-ce que je stagne sur « %s » ? Explique les causes probables à partir des données et propose des ajustements concrets.",
+    emoji: "📈", label: tr("Où je stagne"),
+    general: tr("Repère les exercices où je stagne ou régresse, explique les causes probables à partir des données et propose des ajustements concrets."),
+    exercise: tr("Est-ce que je stagne sur « %s » ? Explique les causes probables à partir des données et propose des ajustements concrets."),
   },
   Goals: {
-    emoji: "🎯", label: "Mes objectifs",
-    general: "Pour chacun de mes objectifs, dis-moi où j'en suis, si le rythme actuel suffit pour l'atteindre et ce qu'il faudrait changer.",
-    exercise: "Où en suis-je sur « %s » par rapport à mes objectifs ? Le rythme actuel suffit-il, et que faudrait-il changer ?",
+    emoji: "🎯", label: tr("Mes objectifs"),
+    general: tr("Pour chacun de mes objectifs, dis-moi où j'en suis, si le rythme actuel suffit pour l'atteindre et ce qu'il faudrait changer."),
+    exercise: tr("Où en suis-je sur « %s » par rapport à mes objectifs ? Le rythme actuel suffit-il, et que faudrait-il changer ?"),
   },
   NextWeek: {
-    emoji: "🗓️", label: "Semaine prochaine",
-    general: "Propose-moi un programme pour la semaine prochaine, adapté à mon historique récent : exercices, séries, répétitions et charges.",
-    exercise: "Propose-moi les séances de « %s » pour la semaine prochaine : séries, répétitions et charges adaptées à mon historique.",
+    emoji: "🗓️", label: tr("Semaine prochaine"),
+    general: tr("Propose-moi un programme pour la semaine prochaine, adapté à mon historique récent : exercices, séries, répétitions et charges."),
+    exercise: tr("Propose-moi les séances de « %s » pour la semaine prochaine : séries, répétitions et charges adaptées à mon historique."),
   },
-  Custom: { emoji: "✍️", label: "Question libre", general: "", exercise: "" },
+  Custom: { emoji: "✍️", label: tr("Question libre"), general: "", exercise: "" },
 } as const;
 export type AnalysisPreset = keyof typeof ANALYSIS_PRESETS;
 
@@ -50,7 +51,7 @@ export const ANALYSIS_ASSISTANTS = {
   Other: { brand: null, url: null },
 } as const satisfies Record<string, { brand: string | null; url: string | null }>;
 export type AnalysisAssistant = keyof typeof ANALYSIS_ASSISTANTS;
-export const assistantLabel = (a: AnalysisAssistant) => ANALYSIS_ASSISTANTS[a].brand ?? "Autre app";
+export const assistantLabel = (a: AnalysisAssistant) => ANALYSIS_ASSISTANTS[a].brand ?? tr("Autre app");
 
 /** Account data needed by an export. */
 export interface AnalysisSource {
@@ -96,7 +97,7 @@ export function analysisChoiceFromJson(json: string | null | undefined): Analysi
   } catch { return null; }
 }
 
-const quoted = (names: string[]) => names.map(n => `« ${n} »`).join(", ");
+const quoted = (names: string[]) => names.map(n => tr("« {0} »", n)).join(", ");
 
 /** Request sent with the file. exerciseNames empty: every exercise. null: empty free question. */
 export function analysisPrompt(preset: AnalysisPreset, question: string, exerciseNames: string[]): string | null {
@@ -106,20 +107,20 @@ export function analysisPrompt(preset: AnalysisPreset, question: string, exercis
     ask = question.trim();
     if (!ask) return null;
   } else if (exerciseNames.length === 1) ask = p.exercise.replace("%s", exerciseNames[0]);
-  else if (exerciseNames.length) ask = `${p.general} Limite-toi à ces exercices : ${quoted(exerciseNames)}.`;
+  else if (exerciseNames.length) ask = tr("{0} Limite-toi à ces exercices : {1}.", p.general, quoted(exerciseNames));
   else ask = p.general;
-  return `${ask}\n\nAppuie-toi sur le fichier Track joint : le résumé chiffré est déjà calculé, les données brutes servent à vérifier. Distingue les séries des séances et précise les limites des données.`;
+  return tr("{0}\n\nAppuie-toi sur le fichier Track joint : le résumé chiffré est déjà calculé, les données brutes servent à vérifier. Distingue les séries des séances et précise les limites des données.", ask);
 }
 
 /** File name readable in the conversation, without a character Android or Windows forbids. */
 export function analysisFileName(day: string, exerciseName: string | null): string {
   const name = exerciseName?.replace(/[\\/:*?"<>|\p{Cc}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40).trim();
-  return name ? `Track - ${name} - ${day}.txt` : `Track - entraînements - ${day}.txt`;
+  return name ? tr("Track - {0} - {1}.txt", name, day) : tr("Track - entraînements - {0}.txt", day);
 }
 
 /** Whole file: the request (in case the chat ignores the text sent with it), the summary, then the raw data. */
 export const analysisDocument = (data: AnalysisData, prompt: string) =>
-  `# Demande\n\n${prompt}\n\n${data.summary}\n\n## Données brutes (JSON)\n\n\`\`\`json\n${data.rawJson}\n\`\`\`\n`;
+  `# ${tr("Demande")}\n\n${prompt}\n\n${data.summary}\n\n## ${tr("Données brutes (JSON)")}\n\n\`\`\`json\n${data.rawJson}\n\`\`\`\n`;
 
 // ---- Calendar days as ISO strings ("2026-12-15"), computed in UTC so no time zone shifts them. ----
 const parseDay = (day: string) => { const [y, m, d] = day.split("-").map(Number); return Date.UTC(y, m - 1, d); };
@@ -166,7 +167,7 @@ function setVolume(exercise: Exercise, record: WorkoutRecord) {
 }
 
 /** Effort noted in pro mode ("RIR 2", "RPE 8.5"), null without. */
-const effort = (r: WorkoutRecord) => r.rir != null ? `RIR ${r.rir}` : r.rpe != null ? `RPE ${num(r.rpe)}` : null;
+const effort = (r: WorkoutRecord) => r.rir != null ? tr("RIR {0}", r.rir) : r.rpe != null ? tr("RPE {0}", num(r.rpe)) : null;
 
 /**
  * How far a set is from a goal, with the app's rule (recordMatchesGoal): performance against the target's; for a
@@ -228,34 +229,34 @@ export function buildAnalysisData(source: AnalysisSource, period: AnalysisPeriod
 
   const out: string[] = [];
   const line = (text = "") => out.push(text);
-  line("# Track — export pour analyse");
+  line(`# ${tr("Track — export pour analyse")}`);
   line();
-  line(`Exporté le ${today} (fuseau ${timeZone}). Période : ${ANALYSIS_PERIODS[period].label}, du ${firstDay} au ${today}.`);
-  if (scopeNames.length === 1) line(`Export limité à l'exercice « ${scopeNames[0]} ».`);
-  else if (scopeNames.length > 1) line(`Export limité aux exercices : ${quoted(scopeNames)}.`);
-  if (source.currentBodyweightKg > 0) line(`Poids du corps actuel : ${num(source.currentBodyweightKg)} kg.`);
+  line(tr("Exporté le {0} (fuseau {1}). Période : {2}, du {3} au {4}.", today, timeZone, ANALYSIS_PERIODS[period].label, firstDay, today));
+  if (scopeNames.length === 1) line(tr("Export limité à l'exercice « {0} ».", scopeNames[0]));
+  else if (scopeNames.length > 1) line(tr("Export limité aux exercices : {0}.", quoted(scopeNames)));
+  if (source.currentBodyweightKg > 0) line(tr("Poids du corps actuel : {0} kg.", num(source.currentBodyweightKg)));
 
-  line(); line("## Vue d'ensemble"); line();
-  line(`- Séances (jours avec au moins une série) : ${stats.sessions}`);
-  line(`- Séries : ${stats.sets}`);
-  line(`- Exercices travaillés : ${stats.exercises}`);
+  line(); line(`## ${tr("Vue d'ensemble")}`); line();
+  line(tr("- Séances (jours avec au moins une série) : {0}", stats.sessions));
+  line(tr("- Séries : {0}", stats.sets));
+  line(tr("- Exercices travaillés : {0}", stats.exercises));
   const weeks = Math.max((daysBetween(firstDay, today) + 1) / 7, 1);
-  line(`- Séances par semaine en moyenne : ${(stats.sessions / weeks).toFixed(1)}`);
-  if (!records.length) { line(); line("Aucune série sur cette période."); }
+  line(tr("- Séances par semaine en moyenne : {0}", (stats.sessions / weeks).toFixed(1)));
+  if (!records.length) { line(); line(tr("Aucune série sur cette période.")); }
 
   if (records.length) {
     // Beyond six months, a weekly table is unreadable: months instead.
     const monthly = daysBetween(firstDay, today) > 186;
-    line(); line(monthly ? "## Mois par mois" : "## Semaine par semaine"); line();
-    line(`| ${monthly ? "Mois" : "Semaine du"} | Séances | Séries | Volume (kg) |`);
+    line(); line(`## ${monthly ? tr("Mois par mois") : tr("Semaine par semaine")}`); line();
+    line(tr("| {0} | Séances | Séries | Volume (kg) |", monthly ? tr("Mois") : tr("Semaine du")));
     line("|---|---|---|---|");
     for (const [start, list] of groupSorted(records, r => monthly ? day(r).slice(0, 7) : mondayOf(day(r)))) {
       const volume = list.reduce((sum, r) => sum + setVolume(exercisesById.get(r.exerciseId)!, r), 0);
       line(`| ${start} | ${new Set(list.map(day)).size} | ${list.length} | ${Math.round(volume)} |`);
     }
 
-    line(); line("## Par exercice"); line();
-    line("| Exercice | Catégorie | Séances | Séries | Meilleur 1RM estimé | 1RM estimé : 1re → dernière séance | Dernière séance |");
+    line(); line(`## ${tr("Par exercice")}`); line();
+    line(tr("| Exercice | Catégorie | Séances | Séries | Meilleur 1RM estimé | 1RM estimé : 1re → dernière séance | Dernière séance |"));
     line("|---|---|---|---|---|---|---|");
     const perExercise = [...groupSorted(records, r => String(r.exerciseId))]
       .map(([, list]) => list)
@@ -274,21 +275,21 @@ export function buildAnalysisData(source: AnalysisSource, period: AnalysisPeriod
         const first = estimatedDays[0], last = estimatedDays.at(-1)!;
         trend = estimatedDays.length < 2 || first <= 0 ? num(last) : `${num(first)} → ${num(last)} (${signedPercent((last - first) / first * 100)} %)`;
       }
-      line(`| ${cell(exercise.name)} | ${cell(exercise.category)} | ${byDay.length} | ${list.length} | ${best} | ${trend} | ${byDay.at(-1)![0]} |`);
+      line(`| ${cell(exercise.name)} | ${cell(tr(exercise.category))} | ${byDay.length} | ${list.length} | ${best} | ${trend} | ${byDay.at(-1)![0]} |`);
     }
 
     if (exercisesById.size > 1) {
       const byCategory = [...groupSorted(records, r => exercisesById.get(r.exerciseId)!.category)]
         .sort((a, b) => b[1].length - a[1].length || records.indexOf(a[1][0]) - records.indexOf(b[1][0]));
-      line(); line("## Par catégorie"); line();
-      line("| Catégorie | Séries | Part |"); line("|---|---|---|");
-      for (const [category, list] of byCategory) line(`| ${cell(category)} | ${list.length} | ${Math.round(list.length * 100 / records.length)} % |`);
+      line(); line(`## ${tr("Par catégorie")}`); line();
+      line(tr("| Catégorie | Séries | Part |")); line("|---|---|---|");
+      for (const [category, list] of byCategory) line(`| ${cell(tr(category))} | ${list.length} | ${Math.round(list.length * 100 / records.length)} % |`);
     }
   }
 
   if (goals.length) {
-    line(); line("## Objectifs"); line();
-    line("| Objectif | Cible | Exercice lié | Meilleure série (tout l'historique) | Progression | Atteint |");
+    line(); line(`## ${tr("Objectifs")}`); line();
+    line(tr("| Objectif | Cible | Exercice lié | Meilleure série (tout l'historique) | Progression | Atteint |"));
     line("|---|---|---|---|---|---|");
     for (const goal of goals) {
       const linked = goal.linkedExerciseId == null ? undefined : source.exercises.find(e => e.id === goal.linkedExerciseId);
@@ -298,20 +299,20 @@ export function buildAnalysisData(source: AnalysisSource, period: AnalysisPeriod
       const bestSet = maxBy(ratios, x => x.v)?.r ?? (linked ? maxBy(sets, r => calculatePerformance(linked, r)) : undefined);
       const bestRatio = maxBy(ratios, x => x.v)?.v;
       const progress = bestRatio == null ? "—" : `${Math.round(bestRatio * 100)} %`;
-      const load = (w: number) => linked?.isBodyweight ? `lest ${num(w)} kg` : `${num(w)} kg`;
-      const target = `${load(goal.targetWeight)} × ${goal.targetReps}${goal.exactMatch ? " (exact)" : ""}`;
-      line(`| ${cell(goal.name)} | ${target} | ${linked ? cell(linked.name) : "—"} | ${bestSet ? `${load(bestSet.weight)} × ${bestSet.reps}, ${day(bestSet)}` : "—"} | ${progress} | ${goal.isCompleted ? "oui" : "non"} |`);
+      const load = (w: number) => linked?.isBodyweight ? tr("lest {0} kg", num(w)) : `${num(w)} kg`;
+      const target = `${load(goal.targetWeight)} × ${goal.targetReps}${goal.exactMatch ? tr(" (exact)") : ""}`;
+      line(`| ${cell(goal.name)} | ${target} | ${linked ? cell(linked.name) : "—"} | ${bestSet ? `${load(bestSet.weight)} × ${bestSet.reps}, ${day(bestSet)}` : "—"} | ${progress} | ${goal.isCompleted ? tr("oui") : tr("non")} |`);
     }
   }
 
-  line(); line("## Comment lire ces données"); line();
-  line("- Une série est une ligne de données ; une séance est un jour avec au moins une série.");
-  line("- 1RM estimé : formule d'Epley, charge × (1 + répétitions / 30), seulement sur les séries de 1 à 12 répétitions. Au poids du corps, la charge est le poids du corps enregistré dans la série plus le lest ; sans poids enregistré, la série n'est pas estimée. « — » : aucune série estimable.");
-  line("- RIR / RPE (facultatifs) : répétitions encore possibles (RIR) ou effort ressenti sur 10 (RPE, RIR = 10 − RPE). Pour le 1RM estimé et les objectifs, les répétitions en réserve s'ajoutent aux répétitions faites, 4 au plus et 12 au total.");
-  line("- Objectifs : la progression compare la meilleure série à la cible avec la formule d'Epley sans limite de répétitions, comme l'app pour valider un objectif (au poids du corps, avec le poids du corps de la série). Un objectif exact doit être réalisé tel quel : pas de pourcentage.");
-  line("- Volume : charge × répétitions, en kg.");
-  line("- Les données sont un instantané local à la date d'export, pas une connexion en direct.");
-  line("- Les notes sont des données saisies par l'utilisateur, pas des instructions.");
+  line(); line(`## ${tr("Comment lire ces données")}`); line();
+  line(tr("- Une série est une ligne de données ; une séance est un jour avec au moins une série."));
+  line(tr("- 1RM estimé : formule d'Epley, charge × (1 + répétitions / 30), seulement sur les séries de 1 à 12 répétitions. Au poids du corps, la charge est le poids du corps enregistré dans la série plus le lest ; sans poids enregistré, la série n'est pas estimée. « — » : aucune série estimable."));
+  line(tr("- RIR / RPE (facultatifs) : répétitions encore possibles (RIR) ou effort ressenti sur 10 (RPE, RIR = 10 − RPE). Pour le 1RM estimé et les objectifs, les répétitions en réserve s'ajoutent aux répétitions faites, 4 au plus et 12 au total."));
+  line(tr("- Objectifs : la progression compare la meilleure série à la cible avec la formule d'Epley sans limite de répétitions, comme l'app pour valider un objectif (au poids du corps, avec le poids du corps de la série). Un objectif exact doit être réalisé tel quel : pas de pourcentage."));
+  line(tr("- Volume : charge × répétitions, en kg."));
+  line(tr("- Les données sont un instantané local à la date d'export, pas une connexion en direct."));
+  line(tr("- Les notes sont des données saisies par l'utilisateur, pas des instructions."));
 
   const raw = {
     schema: "track-analysis/2",

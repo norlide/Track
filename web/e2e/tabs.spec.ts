@@ -26,16 +26,16 @@ test("sets logged in two tabs are all kept, and each tab shows the other's", asy
   await b.goto(a.url());
   await expect(b.locator("h1")).toHaveText("Squat");
   await logSet(a, "100", "5");
-  await expect(b.locator(".log")).toContainText("100 kg");
+  await expect(b.locator(".session-line")).toContainText("100 kg");
   await logSet(b, "110", "3");
-  await expect(a.locator(".daycard-head")).toContainText("2 séries");
+  await expect(a.locator(".session-line small")).toContainText(", ");
 
   // After a reload, both sets are there.
   await a.reload();
-  await a.locator(".daycard-head").click();
+  await a.locator(".session-line").click();
   await expect(a.locator(".setrow")).toHaveCount(2);
-  await expect(a.locator(".setrow", { hasText: "100 kg x 5" })).toBeVisible();
-  await expect(a.locator(".setrow", { hasText: "110 kg x 3" })).toBeVisible();
+  await expect(a.locator(".setrow", { hasText: "100 kg × 5" })).toBeVisible();
+  await expect(a.locator(".setrow", { hasText: "110 kg × 3" })).toBeVisible();
 });
 
 test("the rest timer is the same in every tab, and its end rings once", async ({ context }) => {

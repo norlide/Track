@@ -21,6 +21,7 @@ import {
   cloudRows, minAppVersionUpdate, newPreparationId, selectCloudBackup, CLOUD_COLLECTIONS, MIN_APP_VERSION_FIELD, type CloudBackup,
 } from "../domain/sync.ts";
 import { CloudChangedError, type CloudStore } from "./types.ts";
+import { tr } from "../i18n.ts";
 
 export { CloudChangedError, type CloudStore, type CloudRootRevision, type PublishedBackup } from "./types.ts";
 
@@ -106,13 +107,13 @@ export function createFirestoreStore(db: Firestore, timezone = () => Intl.DateTi
         const metadata = await readDoc(parent);
         const fields = metadata.data() ?? {};
         const snapshot = withCloudProfile(workouts, fields);
-        if (snapshot.currentBodyweightKg != null && str(metadata, "fingerprint_v3") == null) throw new Error("Sauvegarde cloud du profil incomplète.");
-        if ((snapshot.favoriteRecordIds?.length ?? 0) > 0 && str(metadata, "fingerprint_v4") == null) throw new Error("Sauvegarde cloud des favoris incomplète.");
+        if (snapshot.currentBodyweightKg != null && str(metadata, "fingerprint_v3") == null) throw new Error(tr("Sauvegarde cloud du profil incomplète."));
+        if ((snapshot.favoriteRecordIds?.length ?? 0) > 0 && str(metadata, "fingerprint_v4") == null) throw new Error(tr("Sauvegarde cloud des favoris incomplète."));
         // No "RIR / RPE without fingerprint_v5" check: an older version publishing in place keeps the sets it did not
         // change (with their RIR / RPE) but replaces the metadata without fingerprint_v5. v4/v3/v2 check the rest.
         const stored = str(metadata, "fingerprint_v5") ?? str(metadata, "fingerprint_v4") ?? str(metadata, "fingerprint_v3")
           ?? str(metadata, "fingerprint_v2") ?? str(metadata, "fingerprint");
-        if (!await matchesStoredFingerprint(snapshot, stored)) throw new Error("Sauvegarde cloud incomplète.");
+        if (!await matchesStoredFingerprint(snapshot, stored)) throw new Error(tr("Sauvegarde cloud incomplète."));
         savedLegacyFingerprint = str(metadata, "legacy_fingerprint_v2") ?? str(metadata, "legacy_fingerprint");
         versioned = snapshot;
       }
@@ -212,7 +213,7 @@ export function createFirestoreStore(db: Firestore, timezone = () => Intl.DateTi
               if (page.empty) break;
               await runTransaction(db, async tx => {
                 const current = await tx.get(userRef);
-                if (!canReclaimBackup(id, str(current, "active_backup"), current.get("retired_backups"))) throw new Error("Sauvegarde redevenue active.");
+                if (!canReclaimBackup(id, str(current, "active_backup"), current.get("retired_backups"))) throw new Error(tr("Sauvegarde redevenue active."));
                 page.docs.forEach(d => tx.delete(d.ref));
               });
             }
@@ -220,7 +221,7 @@ export function createFirestoreStore(db: Firestore, timezone = () => Intl.DateTi
           // Deleting a parent never deletes its subcollections in Firestore.
           await runTransaction(db, async tx => {
             const current = await tx.get(userRef);
-            if (!canReclaimBackup(id, str(current, "active_backup"), current.get("retired_backups"))) throw new Error("Sauvegarde redevenue active.");
+            if (!canReclaimBackup(id, str(current, "active_backup"), current.get("retired_backups"))) throw new Error(tr("Sauvegarde redevenue active."));
             tx.delete(backup);
             tx.update(userRef, { retired_backups: arrayRemove(id) });
           });

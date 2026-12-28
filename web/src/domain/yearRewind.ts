@@ -4,6 +4,7 @@
 import type { Exercise, WorkoutRecord } from "./model.ts";
 import { dayKey } from "./history.ts";
 import { countBy, rewindRecords, rewindSets, totalVolume, type RewindRecord } from "./rewind.ts";
+import { tr } from "../i18n.ts";
 
 /** Year of the rewind offered on `today` ("2026-12-25"): from December 25 to January 30, otherwise none. */
 export function yearRewindSeason(today: string): number | null {
@@ -96,12 +97,12 @@ export function rewindYears(exercises: Exercise[], records: WorkoutRecord[], tod
 }
 
 const PARTY_DAYS: Record<string, string> = {
-  "01-01": "Jour de l’An", "02-14": "Saint-Valentin", "04-01": "Poisson d’avril", "05-01": "Fête du Travail",
-  "10-31": "Halloween", "12-24": "Réveillon de Noël", "12-25": "Noël", "12-31": "Réveillon du Nouvel An",
+  "01-01": tr("Jour de l’An"), "02-14": tr("Saint-Valentin"), "04-01": tr("Poisson d’avril"), "05-01": tr("Fête du Travail"),
+  "10-31": tr("Halloween"), "12-24": tr("Réveillon de Noël"), "12-25": tr("Noël"), "12-31": tr("Réveillon du Nouvel An"),
 };
 /** Name of the holiday on `day`, null on an ordinary day. */
 export const partyDayLabel = (day: string): string | null =>
-  PARTY_DAYS[day.slice(5)] ?? (day.endsWith("-13") && weekday(day) === 4 ? "Vendredi 13" : null);
+  PARTY_DAYS[day.slice(5)] ?? (day.endsWith("-13") && weekday(day) === 4 ? tr("Vendredi 13") : null);
 
 // Silly conversions: each scale is recalled under the number on the screen.
 export const REINDEER_KG = 150;

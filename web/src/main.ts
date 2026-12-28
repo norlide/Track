@@ -2,12 +2,14 @@
 //   #        home              #e/<id>   one exercise
 //   #r       goals and score   #r/best   best sets
 //   #t       rest timer        #p        profile           #p/s      settings and data
+//   #w       rewinds, opened from the profile
 //   #e       the exercises (tablets and computers, whose screens are in src/desk)
 import "./styles.css";
 import * as store from "./store.ts";
 import { onTimer } from "./timer.ts";
 import { persist } from "./storage.ts";
 import { $, icon } from "./ui/dom.ts";
+import { accentOf } from "./ui/parts.ts";
 import { homeView } from "./ui/home.ts";
 import { exerciseView } from "./ui/exercise.ts";
 import { recordsView } from "./ui/records.ts";
@@ -15,19 +17,22 @@ import { timerTab, timerView } from "./ui/timerView.ts";
 import { profileView } from "./ui/profile.ts";
 import * as cloud from "./cloud/session.ts";
 import { showSyncConflict } from "./ui/dialogs.ts";
-import { offerRewinds } from "./ui/rewind.ts";
+import { offerRewinds, rewindsView } from "./ui/rewind.ts";
 import { drawAvatar, drawRest, drawShell, isDesk, onLayoutChange, pageHead } from "./desk/shell.ts";
 import { dashboardView } from "./desk/dashboard.ts";
 import { exercisesView } from "./desk/exercises.ts";
-import { goalsView, personalBestView } from "./desk/records.ts";
+import { goalsView } from "./desk/goals.ts";
+import { personalBestView } from "./desk/records.ts";
 import { drawAccount } from "./desk/account.ts";
 import { keepLoadedFiles, watchForUpdates } from "./update.ts";
 import { acceptFiles } from "./ui/fileOpen.ts";
 import { askForTerms } from "./ui/terms.ts";
+import { lang, tr } from "./i18n.ts";
 
+document.documentElement.lang = lang;
 const nav = $("nav.bottom");
-// GymBottomBar: one colour per tab (Accueil cyan, Records purple, Pause orange).
-nav.innerHTML = [["#", "home", "Accueil", "var(--blue)"], ["#r", "trophy", "Records", "var(--purple)"], ["#t", "timer", "Pause", "var(--orange)"]]
+// GymBottomBar: one colour per tab (Accueil cyan, Records purple, Pause orange). The rewinds are in the profile.
+nav.innerHTML = [["#", "home", tr("Accueil"), "var(--blue)"], ["#r", "trophy", tr("Records"), "var(--purple)"], ["#t", "timer", tr("Pause"), "var(--orange)"]]
   .map(([href, name, label, color]) => `<a href="${href}" data-tab="${href}" style="--tab:${color}">${icon(name as "home")}<span>${label}</span></a>`).join("");
 
 let dispose: (() => void) | void;
@@ -38,6 +43,7 @@ function phoneScreen(main: HTMLElement, route: string, arg: string | undefined) 
   if (route === "e" && arg) dispose = exerciseView(main, Number(arg));
   else if (route === "r") recordsView(main, arg === "best" ? "best" : "goals");
   else if (route === "t") dispose = timerView(main);
+  else if (route === "w") rewindsView(main);
   else if (route === "p") dispose = profileView(main, arg === "s" ? "settings" : "profile");
   else homeView(main);
 }
@@ -46,8 +52,9 @@ function deskScreen(main: HTMLElement, route: string, arg: string | undefined): 
   if (route === "e") return exercisesView(main, arg ? Number(arg) : null);
   if (route === "r") return arg === "best" ? personalBestView(main) : goalsView(main);
   if (route === "p") return profileView(main, "profile", drawAccount);
+  if (route === "w") return rewindsView(main, `<a class="d-back always" href="#p">${icon("back")} ${tr("Profil et données")}</a>${pageHead(tr("Mes rewinds"), tr("Tes mois et tes années d’entraînement"))}`);
   if (route !== "t") return dashboardView(main);
-  main.innerHTML = `${pageHead("Minuteur")}<section class="d-panel d-timer"></section>`;
+  main.innerHTML = `${pageHead(tr("Minuteur"))}<section class="d-panel d-timer"></section>`;
   return timerView($(".d-timer", main));
 }
 
@@ -62,11 +69,14 @@ function render() {
     main.dataset.page = route || "home";
     dispose = deskScreen(main, route, arg);
   } else phoneScreen(main, route, arg);
-  const tab = route === "r" ? "#r" : route === "t" ? "#t" : "#";
+  const tab = ["r", "t"].includes(route) ? `#${route}` : "#";
   nav.querySelectorAll<HTMLElement>("a").forEach(a => {
     a.classList.toggle("on", a.dataset.tab === tab);
     if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  // The soft light at the top takes the colour of the section (of the muscle group, on an exercise).
+  const muscle = route === "e" ? store.data().exercises.find(e => e.id === Number(arg))?.category : undefined;
+  document.body.style.setProperty("--glow", muscle ? accentOf(muscle) : route === "r" ? "var(--purple)" : route === "t" ? "transparent" : "var(--blue)");
   const old = $("main"), focus = focusOf(old), sameScreen = hash === lastRoute;
   old.replaceWith(main);
   // A new screen starts at the top; a redraw of the same screen (data changed) keeps the position.
@@ -124,7 +134,7 @@ function queueRedraw() {
 }
 
 store.load().catch(() => {
-  document.body.insertAdjacentHTML("afterbegin", `<p class="card notice" style="margin:16px">Ce navigateur refuse le stockage local (navigation privée ?) : tes données ne seront pas conservées.</p>`);
+  document.body.insertAdjacentHTML("afterbegin", `<p class="card notice" style="margin:16px">${tr("Ce navigateur refuse le stockage local (navigation privée ?) : tes données ne seront pas conservées.")}</p>`);
 }).finally(() => {
   render();
   const session = cloud.resume().catch(() => {});

@@ -4,6 +4,7 @@ import { emptySnapshot, type Exercise, type Goal, type Snapshot, type WorkoutRec
 import { recordMatchesGoal, validNewRecord } from "./domain/workout.ts";
 import { existingFavorites, validate } from "./domain/snapshot.ts";
 import { eraseAll as eraseStorage, readRevision, readSnapshotAndRevision, replaceSnapshot, writeSnapshot } from "./storage.ts";
+import { tr } from "./i18n.ts";
 
 let state: Snapshot = emptySnapshot();
 const listeners = new Set<() => void>();
@@ -90,7 +91,7 @@ const exerciseById = (s: Snapshot, id: number | null) => s.exercises.find(e => e
 
 export function addExercise(name: string, category: string, isBodyweight: boolean, bodyweightKg = 0) {
   return write(s => {
-    if (!name.trim() || !Number.isFinite(bodyweightKg) || bodyweightKg < 0) throw new Error("Les informations de l'exercice sont invalides.");
+    if (!name.trim() || !Number.isFinite(bodyweightKg) || bodyweightKg < 0) throw new Error(tr("Les informations de l'exercice sont invalides."));
     const exercise: Exercise = { id: nextId(s.exercises), name: name.trim(), category, isBodyweight, bodyweightKg };
     return { next: { ...s, exercises: [...s.exercises, exercise] }, result: exercise };
   });

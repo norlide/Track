@@ -23,7 +23,7 @@ Android workout tracker (sessions, records, goals, step counter, Firebase cloud 
 
 A web version (PWA, 1.0 release candidate) is in [`web/`](web/README.md): workouts, records, goals and rest timer in the browser, JSON import/export, and two-way sync with the phone's cloud backup (same account, same Firestore data and security rules).
 
-The Android app is written in French; English is available in beta (see [`docs/translation.md`](docs/translation.md)).
+The Android app and the website are written in French; English is available in beta (see [`docs/translation.md`](docs/translation.md)).
 
 ## Local configuration (not versioned)
 

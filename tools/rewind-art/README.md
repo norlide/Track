@@ -11,4 +11,6 @@ python pack.py Roboto[wdth,wght].ttf
 
 `scenes.py` affiche la position des faces à graver (`QUAD`, `FACE`, `DIAL`), à reporter dans `MonthlyRewindArt.kt` et `MonthlyRewindPages.kt` si une caméra change.
 
+Track web (`web/src/assets/rewind`) reprend les mêmes images et la même police, à recopier si elles changent, plus quatre rendus de `web.py` : les décors en paysage pour ordinateur (`bar-wide`, `kettlebell-wide`, `pegboard-wide`, 1600 × 1000) et le disque en fonte (`plate`, 800 × 800). La position de leurs faces est dans `web/src/ui/rewindStory.ts`.
+
 La police `res/font/rewind_display.ttf` est un extrait de [Roboto](https://github.com/googlefonts/roboto-classic) (étroite, très grasse, alphabet latin), sous licence [SIL OFL 1.1](https://openfontlicense.org).

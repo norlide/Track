@@ -37,6 +37,18 @@ The app is written in French; English is available in beta under
 3. Create `res/values-xx/strings.xml` for plurals.
 4. Add the catalog to the `catalogs` list in `I18nCatalogTest`.
 
+## The website (Track web)
+
+`web/` follows the same rules, with the same wording as the app:
+
+- `web/src/i18n.ts` holds `tr`, `trKey` and `plural`; the English texts are in
+  `web/src/i18n/en.ts`. Values are numbered: `tr("{0} sur {1}", done, total)`.
+- `plural(n, "{0} série", "{0} séries")` writes the number itself.
+- The choice is under **Settings > Language**, stored in the browser
+  (`track.language`); changing it reloads the page.
+- `npm test` reports untranslated and unused texts (`i18n.test.ts`);
+  `e2e/language.spec.ts` looks for French left on the English screens.
+
 ## Current limitations
 
 - The PC application (`track-desktop`) is not translated yet.

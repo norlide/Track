@@ -1,6 +1,6 @@
 // The everyday path on an empty browser: create an exercise from the catalogue, log sets, see them in the history,
 // the chart and the records, then edit and delete them.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { demoExport, importDemo, setToday, TODAY } from "./helpers.ts";
 
 test("create an exercise, log sets, edit and delete one", async ({ page }) => {
@@ -26,16 +26,16 @@ test("create an exercise, log sets, edit and delete one", async ({ page }) => {
     await log.getByRole("button", { name: "Enregistrer" }).click();
     await expect(log).toBeHidden();
   }
-  // Two sets on the same day: one day card, the best set first, with the gold medal.
-  await expect(page.locator(".daycard")).toHaveCount(1);
-  await expect(page.locator(".daycard-head")).toContainText("2 séries");
-  await expect(page.locator(".daycard-head")).toContainText("105 kg");
-  await expect(page.locator(".daycard-head .medal-text")).toHaveText("PR 🏆");
+  // Two sets on the same day: one session, its best set in gold with the cup, then all of them.
+  await expect(page.locator(".session")).toHaveCount(1);
+  await expect(page.locator(".session-line small")).toHaveText("100 × 5, 105 × 5");
+  await expect(page.locator(".session-line .best.record")).toContainText("105 kg × 5");
+  await expect(page.locator(".session-line .mark.cup")).toBeVisible();
   await expect(page.getByTestId("workout-progression-chart")).toContainText("122,5");
 
-  await page.locator(".daycard-head").click();
+  await page.locator(".session-line").click();
   await expect(page.locator(".setrow")).toHaveCount(2);
-  await page.locator(".setrow", { hasText: "100 kg x 5" }).click();
+  await page.locator(".setrow", { hasText: "100 kg × 5" }).click();
   const actions = page.locator("dialog[open]");
   await actions.getByRole("button", { name: "Ajouter aux Favoris" }).click();
   await expect(actions.getByRole("button", { name: "Retirer des Favoris" })).toBeVisible();
@@ -43,21 +43,21 @@ test("create an exercise, log sets, edit and delete one", async ({ page }) => {
   const edit = page.locator("dialog[open]");
   await edit.locator("input[name=reps]").fill("8");
   await edit.getByRole("button", { name: "Valider" }).click();
-  await expect(page.locator(".setrow", { hasText: "100 kg x 8" })).toBeVisible();
-  await expect(page.locator(".setrow", { hasText: "100 kg x 8" }).locator(".flag.fav")).toBeVisible();
+  await expect(page.locator(".setrow", { hasText: "100 kg × 8" })).toBeVisible();
+  await expect(page.locator(".setrow", { hasText: "100 kg × 8" }).locator(".mark.fav")).toBeVisible();
 
-  await page.locator(".setrow", { hasText: "105 kg x 5" }).click();
+  await page.locator(".setrow", { hasText: "105 kg × 5" }).click();
   await page.locator("dialog[open]").getByRole("button", { name: "Supprimer" }).click();
   await page.locator("dialog[open]").getByRole("button", { name: "Supprimer" }).click();
-  await expect(page.locator(".log")).toHaveCount(1);
-  await expect(page.locator(".log")).toContainText("100 kg");
+  await expect(page.locator(".session")).toHaveCount(1);
+  await expect(page.locator(".session-line")).toContainText("100 kg × 8");
 
-  await page.getByRole("link", { name: "Fermer" }).click();
+  await page.getByRole("link", { name: "Retour" }).click();
   await expect(page.locator(".exercise-card")).toContainText("Squat");
   await page.getByRole("link", { name: "Records" }).click();
   await page.getByRole("link", { name: "Mes records" }).click();
   await expect(page.locator(".pr-card")).toContainText("100 kg");
-  await expect(page.locator(".pr-card")).toContainText("× 8 répétitions");
+  await expect(page.locator(".pr-card")).toContainText("× 8");
 });
 
 test("data stays after a reload", async ({ page }) => {
@@ -83,7 +83,7 @@ test("data stays after a reload", async ({ page }) => {
   await expect(page.locator("dialog[open]").getByRole("button", { name: "Créer" })).toBeDisabled();
 });
 
-test("pro mode: an invalid RIR is refused, a valid one is saved", async ({ page }) => {
+test("effort: RIR or RPE, never both; an invalid RIR is refused, a valid one is saved", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Ajouter" }).click();
   const dialog = page.locator("dialog[open]");
@@ -96,14 +96,18 @@ test("pro mode: an invalid RIR is refused, a valid one is saved", async ({ page 
   const log = page.locator("dialog[open]");
   await log.locator("input[name=weight]").fill("100");
   await log.locator("input[name=reps]").fill("5");
-  await log.getByRole("switch", { name: "Mode pro" }).check();
-  await log.getByRole("button", { name: "RIR", exact: true }).click();
+  const scale = (page: Page, name: string) => page.locator("dialog[open]").getByRole("group", { name: "Échelle d’effort" }).getByRole("button", { name, exact: true });
+  await expect(scale(page, "Aucun")).toHaveAttribute("aria-pressed", "true");
+  await expect(log.locator("input[name=effort]")).toBeHidden();
+  await scale(page, "RIR").click();
   await log.locator("input[name=effort]").fill("12");
   await log.getByRole("button", { name: "Enregistrer" }).click();
   await expect(log.locator(".effort-hint")).toHaveText("Le RIR doit être un nombre entier entre 0 et 10.");
   await expect(log).toBeVisible();
   // Switching scale clears the value, as on Android; letters are filtered out of a RIR.
-  await log.getByRole("button", { name: "RPE", exact: true }).click();
+  await scale(page, "RPE").click();
+  await expect(scale(page, "RPE")).toHaveAttribute("aria-pressed", "true");
+  await expect(scale(page, "RIR")).toHaveAttribute("aria-pressed", "false");
   await expect(log.locator("input[name=effort]")).toHaveValue("");
   await log.getByRole("button", { name: "RIR", exact: true }).click();
   await log.locator("input[name=effort]").pressSequentially("2a");
@@ -111,13 +115,18 @@ test("pro mode: an invalid RIR is refused, a valid one is saved", async ({ page 
   await log.getByRole("button", { name: "Enregistrer" }).click();
   await expect(log).toBeHidden();
 
-  await expect(page.locator(".log")).toContainText("RIR 2");
+  await expect(page.locator(".session-line")).toContainText("RIR 2");
   // As on Android, the reserve counts in the Performance: 100 × (1 + (5 + 2)/30).
   await expect(page.getByTestId("workout-progression-chart")).toContainText("123,3");
-  await page.locator(".log").click();
+  await page.locator(".session-line").click();
   await page.locator("dialog[open]").getByRole("button", { name: "Modifier" }).click();
-  await expect(page.locator("dialog[open]").getByRole("switch", { name: "Mode pro" })).toBeChecked();
+  await expect(scale(page, "RIR")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("dialog[open] input[name=effort]")).toHaveValue("2");
+
+  // "Aucun" removes the effort of the set.
+  await scale(page, "Aucun").click();
+  await page.locator("dialog[open]").getByRole("button", { name: "Valider" }).click();
+  await expect(page.locator(".session-line")).not.toContainText("RIR");
 });
 
 test("equivalent sets show the same performance, to the tenth, in the history and the record", async ({ page }) => {
@@ -133,16 +142,15 @@ test("equivalent sets show the same performance, to the tenth, in the history an
     await page.getByRole("button", { name: "Nouvelle série" }).click();
     await dialog.locator("input[name=weight]").fill("70");
     await dialog.locator("input[name=reps]").fill(reps);
-    await dialog.getByRole("switch", { name: "Mode pro" }).setChecked(true);
     await dialog.getByRole("button", { name: "RPE", exact: true }).click();
     await dialog.locator("input[name=effort]").fill(rpe);
     await dialog.getByRole("button", { name: "Enregistrer" }).click();
     await expect(dialog).toBeHidden();
   }
-  await page.locator(".daycard-head").click();
-  await expect(page.locator(".setrow .log-perf")).toHaveText(["Performance : 88,7 kg", "Performance : 88,7 kg"]);
+  await page.locator(".session-line").click();
+  await expect(page.locator(".setrow .perf")).toHaveText(["Performance : 88,7 kg", "Performance : 88,7 kg"]);
 
-  await page.getByRole("link", { name: "Fermer" }).click();
+  await page.getByRole("link", { name: "Retour" }).click();
   await page.getByRole("link", { name: "Records" }).click();
   await page.getByRole("link", { name: "Mes records" }).click();
   await page.locator(".pr-card").click();
@@ -163,7 +171,7 @@ test("a goal linked to an exercise is validated automatically", async ({ page })
   await log.getByRole("button", { name: "Enregistrer" }).click();
   await expect(log).toBeHidden();
 
-  await page.getByRole("link", { name: "Fermer" }).click();
+  await page.getByRole("link", { name: "Retour" }).click();
   await page.getByRole("link", { name: "Records" }).click();
   await page.getByRole("button", { name: "Nouvel objectif" }).click();
   const goal = page.locator("dialog[open]");
@@ -205,7 +213,7 @@ test("an assisted bodyweight set made on the phone can be edited; an absurd load
   await page.goto("./#e/3");
   const set = page.locator(`.setrow[data-record="${id}"]`);
   if (!await set.count()) await page.locator("main [data-day]").first().click();
-  await expect(set).toContainText("PDC 80 kg − 15 kg x 6");
+  await expect(set).toContainText("PDC 80 kg − 15 kg × 6");
   await set.click();
   await page.locator("dialog[open] [data-edit-set]").click();
   const form = page.locator("dialog[open]");
@@ -213,7 +221,7 @@ test("an assisted bodyweight set made on the phone can be edited; an absurd load
   await form.locator("input[name=reps]").fill("8");
   await form.getByRole("button", { name: "Valider" }).click();
   await expect(form).toHaveCount(0);
-  await expect(set).toContainText("PDC 80 kg − 15 kg x 8");
+  await expect(set).toContainText("PDC 80 kg − 15 kg × 8");
 
   // A typing mistake: the phone's limits, and its message.
   await page.locator("main [data-add]").click();
@@ -233,7 +241,7 @@ test("an assisted bodyweight set made on the phone can be edited; an absurd load
   await form.locator("input[name=weight]").fill("−10");
   await form.getByRole("button", { name: "Enregistrer" }).click();
   await expect(form).toHaveCount(0);
-  await expect(page.locator(".setrow", { hasText: "− 10 kg x 5" })).toBeVisible();
+  await expect(page.locator(".setrow", { hasText: "− 10 kg × 5" })).toBeVisible();
 });
 
 test("back with a set form open closes the form with the screen it belongs to", async ({ page }) => {
@@ -241,7 +249,7 @@ test("back with a set form open closes the form with the screen it belongs to", 
   await importDemo(page);
   await page.goto("./#");
   await page.goto("./#e/1");
-  const before = await page.locator(".daycard").first().locator(".pill").textContent();
+  const before = await page.locator(".session-line small").first().textContent();
   await page.getByRole("button", { name: "Nouvelle série" }).click();
   await page.locator("dialog[open] input[name=weight]").fill("80");
   // Browser back, Firefox for Android or a swipe in Safari: a history step, not a close request.
@@ -251,22 +259,23 @@ test("back with a set form open closes the form with the screen it belongs to", 
   await expect(page.locator("dialog")).toHaveCount(0);
   // Nothing was saved, and forward brings the exercise back as it was.
   await page.goForward();
-  await expect(page.locator(".daycard").first().locator(".pill")).toHaveText(before!);
+  await expect(page.locator(".session-line small").first()).toHaveText(before!);
 });
 
 test("a double tap on Enregistrer, or Enter pressed twice, saves the set once", async ({ page }) => {
   await page.goto("./");
   await importDemo(page);
   await page.goto("./#e/1");
-  const today = page.locator(".daycard").first().locator(".pill");
-  await expect(today).toHaveText("3 séries");
+  const today = page.locator(".session-line small").first();
+  const sets = async () => (await today.textContent())!.split(", ").length;
+  expect(await sets()).toBe(3);
   const log = page.locator("dialog[open]");
   await page.getByRole("button", { name: "Nouvelle série" }).click();
   await log.locator("input[name=weight]").fill("80");
   await log.locator("input[name=reps]").fill("5");
   await log.getByRole("button", { name: "Enregistrer" }).dblclick();
   await expect(log).toHaveCount(0);
-  await expect(today).toHaveText("4 séries");
+  await expect.poll(sets).toBe(4);
   await page.getByRole("button", { name: "Nouvelle série" }).click();
   await log.locator("input[name=weight]").fill("81");
   const reps = log.locator("input[name=reps]");
@@ -277,10 +286,10 @@ test("a double tap on Enregistrer, or Enter pressed twice, saves the set once", 
     form.requestSubmit();
   });
   await expect(log).toHaveCount(0);
-  await expect(today).toHaveText("5 séries");
+  await expect.poll(sets).toBe(5);
   // Still 5 once everything has settled (a late second save would show up here).
   await page.waitForTimeout(500);
-  await expect(today).toHaveText("5 séries");
+  expect(await sets()).toBe(5);
 });
 
 for (const [screen, size] of [["phone", { width: 412, height: 839 }], ["computer", { width: 1280, height: 800 }]] as const) {
@@ -299,7 +308,8 @@ for (const [screen, size] of [["phone", { width: 412, height: 839 }], ["computer
     await expect(page.locator(".toast")).toContainText("importées");
 
     await page.goto("./#e/1");
-    await page.locator("main [data-delete]").click();
+    await page.locator("main [data-menu]").click();
+    await dialog.locator("[data-delete]").click();
     await expect(dialog).toContainText(`Développé couché : ${bench.length} séries`);
     const name = dialog.getByLabel("tape le nom de l’exercice"), confirm = dialog.getByRole("button", { name: "Supprimer" });
     await expect(confirm).toBeDisabled();
@@ -314,16 +324,18 @@ for (const [screen, size] of [["phone", { width: 412, height: 839 }], ["computer
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Développé couché" }).first()).toBeVisible();
 
-    await page.locator("main [data-delete]").click();
+    await page.locator("main [data-menu]").click();
+    await dialog.locator("[data-delete]").click();
     await name.fill("developpe couche");
     await confirm.click();
     await expect(dialog).toHaveCount(0);
     await expect(page).not.toHaveURL(/#e\/1$/);
     await page.goto("./#e/1");
-    await expect(page.locator("main [data-delete]")).toHaveCount(0);
+    await expect(page.locator("main [data-menu]")).toHaveCount(0);
 
     await page.goto("./#e/2");
-    await page.locator("main [data-delete]").click();
+    await page.locator("main [data-menu]").click();
+    await dialog.locator("[data-delete]").click();
     await expect(dialog).toContainText("Squat : 30 séries");
     await expect(dialog.locator("input")).toHaveCount(0);
     await expect(confirm).toHaveCSS("background-color", "rgb(224, 107, 107)");
@@ -331,3 +343,29 @@ for (const [screen, size] of [["phone", { width: 412, height: 839 }], ["computer
     await expect(page).not.toHaveURL(/#e\/2$/);
   });
 }
+
+test("the set form: from the home list, 8 reps by default, − and +, and what the set is worth", async ({ page }) => {
+  await importDemo(page);
+  await page.goto("./#");
+  const card = page.locator(".exercise-card", { hasText: "Développé couché" }), form = page.locator("dialog[open]");
+  await card.getByRole("button", { name: "Noter une série : Développé couché" }).click();
+  const weight = form.locator("input[name=weight]"), reps = form.locator("input[name=reps]"), worth = form.locator(".worth");
+  // The load of the last set, to be typed over; the sets of the day above.
+  await expect(weight).toHaveValue("75");
+  await expect(reps).toHaveValue("8");
+  await expect(form.locator(".today li")).toHaveCount(3);
+  await expect(worth).toHaveText("Performance 95 kg, ton record est à 105 kg");
+  await form.getByRole("button", { name: "Une répétition de moins" }).click();
+  await expect(reps).toHaveValue("7");
+  await form.getByRole("button", { name: "Une répétition de plus" }).click();
+  await form.getByRole("button", { name: "Une répétition de plus" }).click();
+  await expect(reps).toHaveValue("9");
+  await weight.fill("90");
+  await expect(worth).toHaveClass(/record/);
+  await expect(worth).toContainText("Nouveau record");
+  await form.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page).toHaveURL(/#$/);
+  await expect(card).toContainText("90 kg × 9");
+  await expect(card.locator(".badge-pr")).toBeVisible();
+});

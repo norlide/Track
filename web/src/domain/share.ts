@@ -1,5 +1,6 @@
 // Public share card data (LiftShareData.kt): deliberately excludes body mass, estimated 1RM and private notes.
 import type { Exercise, WorkoutRecord } from "./model.ts";
+import { LOCALE, plural, tr } from "../i18n.ts";
 
 export interface LiftShareData {
   exerciseName: string;
@@ -11,19 +12,19 @@ export interface LiftShareData {
   isPersonalRecord: boolean;
 }
 
-const number = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 export function liftShareData(exercise: Exercise, record: WorkoutRecord, isPersonalRecord: boolean): LiftShareData {
   const weight = number.format(exercise.isBodyweight ? Math.abs(record.weight) : record.weight);
   const load = !exercise.isBodyweight ? `${weight} kg`
-    : record.weight > 0 ? `PDC + ${weight} kg`
-    : record.weight < 0 ? `PDC − ${weight} kg`
-    : "PDC";
+    : record.weight > 0 ? tr("PDC + {0} kg", weight)
+    : record.weight < 0 ? tr("PDC − {0} kg", weight)
+    : tr("PDC");
   return {
     exerciseName: exercise.name,
     category: exercise.category,
     load,
-    repetitions: `${record.reps} ${record.reps > 1 ? "répétitions" : "répétition"}`,
+    repetitions: plural(record.reps, "{0} répétition", "{0} répétitions"),
     date: record.date,
     isPersonalRecord,
   };

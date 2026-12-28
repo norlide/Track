@@ -1,6 +1,7 @@
 // A new version of the site while the page stays open (an installed app brought back from the background can run
 // the same code for days). The service worker takes over at once (skipWaiting) but the page keeps its old code: a bar
 // offers to reload. Never forced: the user may be typing a set.
+import { tr } from "./i18n.ts";
 const CHECK_EVERY = 30 * 60_000;
 let lastCheck = Date.now();
 
@@ -9,9 +10,9 @@ export function showUpdate() {
   const bar = document.createElement("div");
   bar.id = "update";
   bar.setAttribute("role", "status");
-  bar.innerHTML = `<span>Nouvelle version de Track disponible.</span>
-    <button type="button" data-act="reload">Recharger</button>
-    <button type="button" data-act="later" class="icon-btn" aria-label="Plus tard" title="Plus tard">✕</button>`;
+  bar.innerHTML = `<span>${tr("Nouvelle version de Track disponible.")}</span>
+    <button type="button" data-act="reload">${tr("Recharger")}</button>
+    <button type="button" data-act="later" class="icon-btn" aria-label="${tr("Plus tard")}" title="${tr("Plus tard")}">✕</button>`;
   bar.addEventListener("click", e => {
     const act = (e.target as HTMLElement).closest<HTMLElement>("button")?.dataset.act;
     if (act === "reload") location.reload();

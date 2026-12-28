@@ -1,21 +1,23 @@
 // Muscle groups (AppTheme.kt CATEGORIES) and the exercise catalogue offered on creation (ExerciseCatalog.kt).
 
+import { tr, trKey } from "../i18n.ts";
 export interface GymCategory { name: string; color: string; image: string }
 
 /** Same order and colours as the Android app; images are the app's drawables, resized (public/img). */
 export const CATEGORIES: GymCategory[] = [
-  { name: "Pecs", color: "#F43F5E", image: "chest" },
-  { name: "Dos", color: "#06B6D4", image: "back" },
-  { name: "Bras", color: "#10B981", image: "arms" },
-  { name: "Jambes", color: "#F97316", image: "legs" },
-  { name: "Épaules", color: "#B47AF9", image: "shoulders" },
-  { name: "Abdos", color: "#14B8A6", image: "abs" },
+  { name: trKey("Pecs"), color: "#F43F5E", image: "chest" },
+  { name: trKey("Dos"), color: "#06B6D4", image: "back" },
+  { name: trKey("Bras"), color: "#10B981", image: "arms" },
+  { name: trKey("Jambes"), color: "#F97316", image: "legs" },
+  { name: trKey("Épaules"), color: "#B47AF9", image: "shoulders" },
+  { name: trKey("Abdos"), color: "#14B8A6", image: "abs" },
 ];
 
 export const categoryOf = (name: string) => CATEGORIES.find(c => c.name === name);
 
-export interface CatalogExercise { name: string; category: string; isBodyweight: boolean }
-const ex = (name: string, category: string, isBodyweight = false): CatalogExercise => ({ name, category, isBodyweight });
+/** `name` in the language of the interface, `french` in the source. */
+export interface CatalogExercise { name: string; french: string; category: string; isBodyweight: boolean }
+const ex = (name: string, category: string, isBodyweight = false): CatalogExercise => ({ name: tr(name), french: name, category, isBodyweight });
 
 /** Generated from ExerciseCatalog.kt (tools/sync-catalog.py): edit the Kotlin list, then rerun the script. */
 export const EXERCISE_CATALOG: CatalogExercise[] = [

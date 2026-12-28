@@ -9,6 +9,7 @@
 import type { Exercise, Goal, Snapshot, WorkoutRecord } from "./model.ts";
 import { isEmptySnapshot } from "./model.ts";
 import { existingFavorites, fingerprint, hasEffort, legacyFingerprint, matchesStoredFingerprint, withoutEffort, withoutFavorites, withoutProfile } from "./snapshot.ts";
+import { tr } from "../i18n.ts";
 
 // ---------- app version (CloudProfileBackup.kt) ----------
 
@@ -34,7 +35,7 @@ export function minAppVersionUpdate(s: Snapshot, stored: number | null | undefin
 
 export class AppUpdateRequiredError extends Error {
   constructor() {
-    super("Ce compte utilise des fonctions d'une version plus récente de Track. Le site ne peut pas encore les synchroniser : utilise l'app à jour en attendant.");
+    super(tr("Ce compte utilise des fonctions d'une version plus récente de Track. Le site ne peut pas encore les synchroniser : utilise l'app à jour en attendant."));
   }
 }
 

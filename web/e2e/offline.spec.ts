@@ -33,5 +33,5 @@ test("après une seule visite, l'app s'ouvre et enregistre hors ligne", async ({
 
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Squat");
-  await expect(page.locator(".log, .daycard").first()).toContainText("100 kg");
+  await expect(page.locator(".session-line").first()).toContainText("100 kg");
 });

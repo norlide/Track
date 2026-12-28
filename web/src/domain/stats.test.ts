@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Exercise, Goal, WorkoutRecord } from "./model.ts";
-import { axis, goalProgress, periodTotals, recordSteps, setVolume, weekStart, weeklyTotals } from "./stats.ts";
+import { goalProgress, periodTotals, recordCurve, recordSteps, setVolume, weekStart, weeklyTotals } from "./stats.ts";
 
 const bench: Exercise = { id: 1, name: "Développé couché", category: "Pecs", isBodyweight: false, bodyweightKg: 0 };
 const pull: Exercise = { id: 2, name: "Tractions", category: "Dos", isBodyweight: true, bodyweightKg: 0 };
@@ -27,11 +27,10 @@ test("weeks start on Monday, the current one last, empty ones kept", () => {
   assert.deepEqual(weeks.map(w => [w.start, w.sessions]), [[at(7, 0), 0], [at(14, 0), 1], [at(21, 0), 2]]);
 });
 
-test("axis: round steps, at most four of them, above the largest value", () => {
-  assert.deepEqual(axis(0), { top: 4, step: 1 });
-  assert.deepEqual(axis(4), { top: 4, step: 1 });
-  assert.deepEqual(axis(23_400), { top: 30_000, step: 10_000 });
-  for (const v of [1, 3, 7, 12, 99, 101, 5432]) { const a = axis(v); assert.ok(a.top >= v && a.top / a.step <= 4, String(v)); }
+test("record curve: evenly spaced, read between the days it was beaten, flat after the last", () => {
+  const steps = [{ date: 0, value: 100 }, { date: 40, value: 110 }, { date: 60, value: 130 }];
+  assert.deepEqual(recordCurve(steps, 100, 6), [100, 105, 110, 130, 130, 130]);
+  assert.deepEqual(recordCurve(steps.slice(0, 1), 100), []);
 });
 
 test("goal: best performance against the one asked for", () => {

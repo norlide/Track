@@ -6,7 +6,17 @@ Track web sort de la phase alpha : toutes les fonctions sont là, il reste la de
 
 **Nouveautés**
 
-- Rewind des fêtes : du 25 décembre au 30 janvier, ton année en calendrier de l’avent, avec un vrai bilan et quelques calculs dont personne n’avait besoin. Il s’ouvre une fois tout seul, puis reste en tête de « Mes rewinds » dans le profil.
+- Nouvelle interface, sur téléphone comme sur ordinateur : grands dessins des muscles, cartes à la couleur du groupe, chiffres plus gros. Le minuteur ne change pas.
+- Accueil : le bouton + d’un exercice note une série sans ouvrir sa fiche.
+- Noter une série : le poids se tape au clavier, les répétitions partent de 8 et se règlent avec − et + ou au clavier. Track dit en direct ce que vaut la série, et si c’est un record.
+- Effort d’une série : RIR ou RPE, au choix, directement sous les répétitions (un seul des deux par série). L’interrupteur « Mode pro » disparaît.
+- Anglais, en bêta : Paramètres > Langue. Le choix est gardé par ce navigateur ; les exercices et les notes déjà enregistrés gardent leur texte.
+- Historique d’un exercice : une ligne par séance avec ses séries et son évolution par rapport à la précédente ; un tableau, une colonne par série, sur ordinateur.
+- Records : cartes plus grandes, avec le favori et la coupe ; sur ordinateur, la courbe de chaque record et les trois derniers mis en avant.
+- Mes rewinds s’ouvre depuis le profil, sur téléphone comme sur ordinateur.
+- Sur ordinateur, l’accueil va à l’essentiel (tendance par muscle et derniers exercices) ; tes chiffres et tes semaines sont passés dans Objectifs, le profil en bas de la barre latérale.
+- Nouveaux rewinds mensuels, en 3D comme sur le téléphone : le disque du mois roule jusqu’au calendrier accroché au mur, ton record est gravé sur la barre et ton tonnage coulé dans la kettlebell. Sur ordinateur, ils occupent tout l’écran. La page Mes rewinds montre une icône par mois : plus tu t’es entraîné, plus la barre est chargée.
+- Rewind des fêtes : du 25 décembre au 30 janvier, ton année en calendrier de l’avent, avec un vrai bilan et quelques calculs dont personne n’avait besoin. Il s’ouvre une fois tout seul, puis reste en tête de Mes rewinds.
 - Conditions à accepter au premier lancement, même sans compte, comme sur le téléphone. Ton accord reste dans ce navigateur, et tu peux exporter tes données sans accepter.
 - Conditions d’utilisation, politique de confidentialité et site de Track accessibles en un appui depuis l’accueil et le profil (barre latérale sur ordinateur).
 - Glisse l’export JSON du téléphone sur n’importe quelle page pour l’importer (Track te demande toujours avant de remplacer tes données). Installé sur ordinateur, Track peut aussi ouvrir directement les fichiers .json.
@@ -21,7 +31,7 @@ Track web sort de la phase alpha : toutes les fonctions sont là, il reste la de
 
 - Données différentes entre ce navigateur et le cloud : Track compare les deux versions (exercices, séries, objectifs, dernière série) et demande de confirmer avant de remplacer l’une par l’autre. La sauvegarde cloud remplacée est gardée dans ce navigateur et se récupère depuis les paramètres.
 - Un favori retiré ne revient plus après une synchronisation quand une série a un RIR ou un RPE.
-- Mode pro : la performance tient compte du RIR ou du RPE, comme le 1RM estimé. 70 kg × 6 à RPE 8 et 70 kg × 8 à RPE 10 affichent la même performance (records, médailles, courbe et objectifs).
+- La performance tient compte du RIR ou du RPE, comme le 1RM estimé. 70 kg × 6 à RPE 8 et 70 kg × 8 à RPE 10 affichent la même performance (records, médailles, courbe et objectifs).
 - La performance s’affiche au dixième dans l’historique et la fiche d’un record, comme sur la courbe et sur le téléphone (88,7 kg au lieu de 88 kg).
 - Un appui sur la courbe d’un exercice pendant qu’elle se redessine (juste après l’ouverture de l’écran, surtout sur un téléphone lent) était perdu : il ouvre maintenant la séance touchée.
 - « Synchroniser maintenant » affiche « Synchronisation… » dès l’appui, même quand la synchronisation attend celle d’un autre onglet ; l’état restait un instant sur « À jour », comme si rien ne s’était passé.

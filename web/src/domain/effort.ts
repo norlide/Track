@@ -1,5 +1,6 @@
 // Pro mode: RIR (reps in reserve) or RPE (perceived effort), never both (SetEffort.kt).
 import { MAX_RIR, MAX_RPE, MIN_RPE, type WorkoutRecord } from "./model.ts";
+import { LOCALE, tr } from "../i18n.ts";
 
 export type EffortScale = "RIR" | "RPE";
 
@@ -15,12 +16,12 @@ export function parseRpe(input: string): number | null {
 }
 
 /** "8", "8,5" (French decimal comma). */
-export const formatRpe = (value: number) => value % 1 === 0 ? String(value) : value.toFixed(1).replace(".", ",");
+export const formatRpe = (value: number) => value % 1 === 0 ? String(value) : value.toLocaleString(LOCALE, { minimumFractionDigits: 1 });
 
 /** "RIR 2", "RPE 8,5", or null when nothing was noted. */
 export function effortLabel(r: WorkoutRecord): string | null {
-  if (r.rir != null) return `RIR ${r.rir}`;
-  if (r.rpe != null) return `RPE ${formatRpe(r.rpe)}`;
+  if (r.rir != null) return tr("RIR {0}", r.rir);
+  if (r.rpe != null) return tr("RPE {0}", formatRpe(r.rpe));
   return null;
 }
 

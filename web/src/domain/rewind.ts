@@ -130,6 +130,13 @@ export function isEligible(d: MonthlyRewind, today: string) {
   return d.trainingDays.length >= 4 && d.trainingDays.at(-1)! - d.trainingDays[0] >= 13;
 }
 
+/** Number of training days of each month, for the icons of the library. */
+export function trainingDaysByMonth(exercises: Exercise[], records: WorkoutRecord[], today: string, timeZone?: string): Map<YearMonth, number> {
+  const months = new Map<YearMonth, number>();
+  for (const day of new Set(rewindSets(exercises, records, today, timeZone).map(s => s.day))) months.set(monthOf(day), (months.get(monthOf(day)) ?? 0) + 1);
+  return months;
+}
+
 /** Completed months worth a rewind, most recent first. */
 export function rewindMonths(exercises: Exercise[], records: WorkoutRecord[], today: string, timeZone?: string): YearMonth[] {
   const months = [...new Set(records.map(r => monthOf(dayKey(r.date, timeZone))))].filter(m => m < monthOf(today)).sort().reverse();

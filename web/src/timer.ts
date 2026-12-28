@@ -3,6 +3,7 @@
 // a notification if the user allowed them.
 import { remainingTimerSeconds } from "./domain/workout.ts";
 import { pref, setPref } from "./storage.ts";
+import { tr } from "./i18n.ts";
 
 export interface TimerState {
   /** Total of the current run, in seconds (0: no timer chosen). */
@@ -94,8 +95,8 @@ function ring() {
       }
     } catch { /* no sound available */ }
   }
-  if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-    navigator.serviceWorker?.ready.then(r => r.showNotification("Repos terminé", { body: "C’est reparti !", tag: "track-timer", icon: "icon-192.png" }))
+  if (document.hidden && tr("Notification") in window && Notification.permission === "granted") {
+    navigator.serviceWorker?.ready.then(r => r.showNotification(tr("Repos terminé"), { body: tr("C’est reparti !"), tag: "track-timer", icon: "icon-192.png" }))
       .catch(() => {});
   }
 }

@@ -76,8 +76,8 @@ test("a set logged in one browser reaches the other, in both directions", async 
   await syncNow(first);
   await first.goto("./");
   await first.locator(".exercise-card", { hasText: "Développé couché" }).click();
-  await expect(first.locator(".daycard-head")).toContainText("2 séries");
-  await expect(first.locator(".daycard-head")).toContainText("82,5 kg");
+  await expect(first.locator(".session-line small")).toHaveText(/^\S+ × \d+, \S+ × \d+$/);
+  await expect(first.locator(".session-line")).toContainText("82,5 kg");
 });
 
 test("changes made on both sides without syncing are merged", async ({ browser }) => {
@@ -121,9 +121,9 @@ test("two tabs of the same browser (or the installed app next to a tab) back up 
   await signIn(elsewhere);
   await elsewhere.goto("./");
   await elsewhere.locator(".exercise-card", { hasText: "Squat" }).click();
-  await expect(elsewhere.locator(".daycard-head")).toContainText("3 séries");
-  await elsewhere.locator(".daycard-head").click();
-  for (const set of ["100 kg x 5", "105 kg x 5", "110 kg x 3"]) await expect(elsewhere.locator(".setrow", { hasText: set })).toHaveCount(1);
+  await expect(elsewhere.locator(".session-line small")).toHaveText(/^\S+ × \d+(, \S+ × \d+){2}$/);
+  await elsewhere.locator(".session-line").click();
+  for (const set of ["100 kg × 5", "105 kg × 5", "110 kg × 3"]) await expect(elsewhere.locator(".setrow", { hasText: set })).toHaveCount(1);
 });
 
 test("a set logged without network is backed up when the network comes back", async ({ browser }) => {
@@ -147,7 +147,7 @@ test("a set logged without network is backed up when the network comes back", as
   await signIn(home);
   await home.goto("./");
   await home.locator(".exercise-card", { hasText: "Soulevé de terre" }).click();
-  await expect(home.locator(".daycard-head")).toContainText("2 séries");
+  await expect(home.locator(".session-line small")).toHaveText(/^\S+ × \d+, \S+ × \d+$/);
 });
 
 test("a signed-in browser is not asked for the guest's agreement to the terms; once signed out, it is", async ({ browser }) => {

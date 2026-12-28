@@ -1,5 +1,6 @@
 // Copies kept before data is replaced, and what a version of the data contains (RestoreCopies.kt on the phone).
 import type { Snapshot } from "./model.ts";
+import { plural, trKey } from "../i18n.ts";
 
 /** What a version of the data contains, to recognize it before choosing. */
 export interface DataSummary { exercises: number; records: number; goals: number; lastRecordAt: number | null }
@@ -10,9 +11,10 @@ export const dataSummary = (s: Snapshot): DataSummary => ({
 });
 
 // Non-breaking spaces: a number stays with its word.
-const count = (n: number, name: string) => `${n.toLocaleString("fr-FR")}\u00A0${name}${n > 1 ? "s" : ""}`;
+const joined = (text: string) => text.replace(/ /g, "\u00A0");
 export const summaryLabel = (s: DataSummary) =>
-  [count(s.exercises, "exercice"), count(s.records, "série"), ...s.goals ? [count(s.goals, "objectif")] : []].join(" · ");
+  [plural(s.exercises, "{0} exercice", "{0} exercices"), plural(s.records, "{0} série", "{0} séries"),
+    ...s.goals ? [plural(s.goals, "{0} objectif", "{0} objectifs")] : []].map(joined).join(" · ");
 
 export interface RestoreCopy {
   key: string; at: number; source: string; snapshot: Snapshot;
@@ -26,7 +28,7 @@ export interface RestoreCopy {
 export const KEPT_RESTORE_BACKUPS = 3;
 
 /** Labels of the replacements made by the sync itself. */
-export const SYNC_SOURCES = { cloud: "sauvegarde cloud", merge: "fusion avec le cloud", favorites: "favoris du cloud" } as const;
+export const SYNC_SOURCES = { cloud: trKey("sauvegarde cloud"), merge: trKey("fusion avec le cloud"), favorites: trKey("favoris du cloud") } as const;
 const isRequested = (c: RestoreCopy) => c.requested ?? !(Object.values(SYNC_SOURCES) as string[]).includes(c.source);
 
 /** Keys to delete. Automatic copies are counted apart: a few syncs never push out the version the user just replaced. */

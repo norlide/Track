@@ -1,10 +1,11 @@
 // Small helpers shared by every screen (same approach as LETEC+ web): views are HTML strings, every value goes
 // through esc(), and events are handled by delegation on data-action attributes (no inline handlers: CSP).
 import { PRIVACY_URL, SITE_URL, TERMS_URL } from "../domain/legal.ts";
+import { LOCALE, lang, tr } from "../i18n.ts";
 
 export const $ = <T extends HTMLElement>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
 /** "1.0.0-rc.1" → "1.0 RC 1", "1.0.0" → "1.0". */
-export const versionLabel = (v: string) => v.replace(/^(\d+\.\d+)\.0/, "$1").replace(/-rc\.(\d+)$/, " RC $1").replace(/-beta\.(\d+)$/, " bêta $1");
+export const versionLabel = (v: string) => v.replace(/^(\d+\.\d+)\.0/, "$1").replace(/-rc\.(\d+)$/, " RC $1").replace(/-beta\.(\d+)$/, tr(" bêta $1"));
 export const esc = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const ICONS = {
@@ -16,6 +17,9 @@ const ICONS = {
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  trendDown: '<path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+  lines: '<path d="M5 6h14M5 12h14M5 18h8"/>',
   back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -46,20 +50,20 @@ const ICONS = {
 } as const;
 export type IconName = keyof typeof ICONS;
 /** Links to the public site, within one tap of the home screen and the profile (side bar on computers). */
-export const siteLinks = (className: string) => `<nav class="${className}" aria-label="Informations légales">
-  <a href="${TERMS_URL}" target="_blank" rel="noopener">Conditions</a><a href="${PRIVACY_URL}" target="_blank" rel="noopener">Confidentialité</a><a href="${SITE_URL}" target="_blank" rel="noopener">Site de Track</a></nav>`;
+export const siteLinks = (className: string) => `<nav class="${className}" aria-label="${tr("Informations légales")}">
+  <a href="${TERMS_URL}" target="_blank" rel="noopener">${tr("Conditions")}</a><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tr("Confidentialité")}</a><a href="${SITE_URL}" target="_blank" rel="noopener">${tr("Site de Track")}</a></nav>`;
 
 export const icon = (name: IconName) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-/** French numbers: "72,5", at most 2 decimals; binary32 noise of cloud values ("72.3499984") is rounded away. */
+/** Numbers of the chosen language: "72,5", at most 2 decimals; binary32 noise of cloud values ("72.3499984") is rounded away. */
 export const num = (value: number, digits = 2) =>
-  Number.isFinite(value) ? (+Math.fround(value).toPrecision(7)).toLocaleString("fr-FR", { maximumFractionDigits: digits }) : "–";
-/** Value for an input field: decimal comma, as typed on the phone. */
-export const inputNum = (value: number) => (+Math.fround(value).toPrecision(7)).toString().replace(".", ",");
+  Number.isFinite(value) ? (+Math.fround(value).toPrecision(7)).toLocaleString(LOCALE, { maximumFractionDigits: digits }) : "–";
+/** Value for an input field: decimal comma in French, as typed on the phone. */
+export const inputNum = (value: number) => (+Math.fround(value).toPrecision(7)).toString().replace(".", lang === "en" ? "." : ",");
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const shortDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" });
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 export const longDay = (day: string) => { const t = dateFormat.format(new Date(`${day}T12:00:00`)); return t[0].toUpperCase() + t.slice(1); };
 export const shortDay = (millis: number) => shortDate.format(millis);
 export const clockTime = (millis: number) => timeFormat.format(millis);

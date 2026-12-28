@@ -12,6 +12,7 @@ import {
   cloudLegalFields, isNewerLegalAcceptance, LEGAL_ACCEPTANCE_FIELD, LEGAL_VERSION_URL, legalStatus, legalVersionsToAccept,
   parseCloudLegalAcceptance, parsePublishedLegalVersion, type LegalAcceptance, type LegalStatus, type PublishedLegalVersion,
 } from "../domain/legal.ts";
+import { tr } from "../i18n.ts";
 
 export interface CloudAccount { uid: string; email: string | null; name: string | null; photo: string | null }
 
@@ -58,7 +59,7 @@ export function status(): SyncStatus {
 }
 
 function load(): Promise<Firebase> {
-  if (!cloudConfig) return Promise.reject(new Error("Sauvegarde cloud non configurée sur ce site."));
+  if (!cloudConfig) return Promise.reject(new Error(tr("Sauvegarde cloud non configurée sur ce site.")));
   firebase ??= Promise.all([import("firebase/app"), import("firebase/auth"), import("firebase/firestore/lite"), import("./firestore-store.ts")])
     .then(async ([app, authModule, firestore, storeModule]) => {
       const instance = app.initializeApp({ ...cloudConfig!, authDomain: authDomainFor(cloudConfig!, location.hostname) });
@@ -246,15 +247,15 @@ function signInError(error: any): SignInProblem {
   const code: string = error?.code ?? "";
   if (code === "auth/unauthorized-domain" || code === "auth/operation-not-supported-in-this-environment") {
     return location.href.startsWith(HOSTED_APP_URL)
-      ? { message: "La connexion Google n’est pas autorisée sur ce site (Firebase Authentication, domaines autorisés)." }
-      : { message: `La connexion Google ne marche pas sur ${location.hostname}. Ouvre Track web à son adresse officielle (exporte d’abord tes données depuis les paramètres si tu en as ici) :`, url: HOSTED_APP_URL };
+      ? { message: tr("La connexion Google n’est pas autorisée sur ce site (Firebase Authentication, domaines autorisés).") }
+      : { message: tr("La connexion Google ne marche pas sur {0}. Ouvre Track web à son adresse officielle (exporte d’abord tes données depuis les paramètres si tu en as ici) :", location.hostname), url: HOSTED_APP_URL };
   }
-  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return { message: "Connexion annulée." };
-  if (code === "auth/popup-blocked") return { message: "Le navigateur a bloqué la fenêtre de connexion : autorise les fenêtres (pop-up) pour ce site, puis réessaie." };
-  if (code === "auth/network-request-failed") return { message: "Pas de connexion internet (ou un bloqueur empêche l’accès à Google)." };
-  if (code === "auth/web-storage-unsupported") return { message: "Ce navigateur bloque le stockage nécessaire à la connexion (navigation privée ?)." };
-  if (code === "auth/internal-error" && /referer|referrer|API key|blocked/i.test(String(error?.message))) return { message: "La clé Firebase de ce site refuse ce domaine (restrictions de la clé API dans Google Cloud)." };
-  return { message: `Connexion impossible : ${error?.message ?? error}` };
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return { message: tr("Connexion annulée.") };
+  if (code === "auth/popup-blocked") return { message: tr("Le navigateur a bloqué la fenêtre de connexion : autorise les fenêtres (pop-up) pour ce site, puis réessaie.") };
+  if (code === "auth/network-request-failed") return { message: tr("Pas de connexion internet (ou un bloqueur empêche l’accès à Google).") };
+  if (code === "auth/web-storage-unsupported") return { message: tr("Ce navigateur bloque le stockage nécessaire à la connexion (navigation privée ?).") };
+  if (code === "auth/internal-error" && /referer|referrer|API key|blocked/i.test(String(error?.message))) return { message: tr("La clé Firebase de ce site refuse ce domaine (restrictions de la clé API dans Google Cloud).") };
+  return { message: tr("Connexion impossible : {0}", error?.message ?? error) };
 }
 
 /**

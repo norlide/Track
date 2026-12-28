@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Exercise, WorkoutRecord } from "./model.ts";
 import { startOfDay } from "./analysis.ts";
-import { buildMonthlyRewind, hasActivity, isEligible, lengthOfMonth, pendingRewindMonth, rewindMonths } from "./rewind.ts";
+import { buildMonthlyRewind, hasActivity, isEligible, lengthOfMonth, pendingRewindMonth, rewindMonths, trainingDaysByMonth } from "./rewind.ts";
 
 const zone = "Europe/Brussels";
 const month = "2026-10";
@@ -98,4 +98,9 @@ test("rewind months lists completed, sustained months, most recent first", () =>
   const days = (m: string, list: number[]) => list.map(d => record(`${m}-${String(d).padStart(2, "0")}`));
   const rows = [...days("2026-08", [1, 8, 15, 22]), ...days("2026-09", [1, 2]), ...days("2026-10", [1, 8, 15, 22]), ...days("2026-11", [1, 8, 15, 22])];
   assert.deepEqual(rewindMonths([exercise], rows, "2026-11-25", zone), ["2026-10", "2026-08"]);
+});
+
+test("the library counts the training days of each month, the running one up to today", () => {
+  const rows = ["2026-09-30", "2026-10-01", "2026-10-01", "2026-10-28", "2026-10-29"].map(day => record(day));
+  assert.deepEqual([...trainingDaysByMonth([exercise], rows, today, zone)], [["2026-09", 1], ["2026-10", 2]]);
 });

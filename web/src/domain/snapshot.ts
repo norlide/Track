@@ -5,6 +5,7 @@
 //    untyped v1 of the very first versions (Java Float.toString), still written in every backup and in the revision.
 import { MAX_RIR, type Exercise, type Goal, type Snapshot, type WorkoutRecord } from "./model.ts";
 import { isValidRpe } from "./effort.ts";
+import { tr } from "../i18n.ts";
 
 export const MAX_CLOUD_FAVORITES = 20_000;
 type Row = Record<string, unknown>;
@@ -16,17 +17,17 @@ function require(condition: unknown, message: string): asserts condition { if (!
 /** Integer field, never truncated (Kotlin: BigDecimal.intValueExact). */
 function integer(row: Row, key: string, max = 2 ** 31 - 1): number {
   const value = row[key];
-  require(typeof value === "number" && Number.isFinite(value), `Sauvegarde : entier manquant ou invalide pour « ${key} ».`);
-  require(Number.isInteger(value) && Math.abs(value) <= max, `Sauvegarde : entier hors limites ou fractionnaire pour « ${key} ».`);
+  require(typeof value === "number" && Number.isFinite(value), tr("Sauvegarde : entier manquant ou invalide pour « {0} ».", key));
+  require(Number.isInteger(value) && Math.abs(value) <= max, tr("Sauvegarde : entier hors limites ou fractionnaire pour « {0} ».", key));
   return value;
 }
 function float(row: Row, key: string, fallback?: number): number {
   const value = row[key];
   if (typeof value === "number") return value;
   if (fallback !== undefined) return fallback;
-  return fail(`Champ absent : ${key}`);
+  return fail(tr("Champ absent : {0}", key));
 }
-const string = (row: Row, key: string) => typeof row[key] === "string" ? row[key] as string : fail(`Sauvegarde : texte manquant pour « ${key} ».`);
+const string = (row: Row, key: string) => typeof row[key] === "string" ? row[key] as string : fail(tr("Sauvegarde : texte manquant pour « {0} ».", key));
 const bool = (row: Row, key: string, fallback: boolean) => typeof row[key] === "boolean" ? row[key] as boolean : fallback;
 const present = (row: Row, key: string) => row[key] !== undefined && row[key] !== null;
 
@@ -59,11 +60,11 @@ export function fromFields(exercises: Row[], records: Row[], goals: Row[]): Snap
 /** Profile fields kept next to the backup (withCloudProfile): bodyweight and favorites limited to existing sets. */
 export function withCloudProfile(s: Snapshot, fields: Row, favoritesKey = "favorite_record_ids"): Snapshot {
   const weight = fields.currentBodyweightKg;
-  require(weight == null || (typeof weight === "number" && Number.isFinite(weight) && weight >= 0), "Sauvegarde : poids du profil invalide.");
+  require(weight == null || (typeof weight === "number" && Number.isFinite(weight) && weight >= 0), tr("Sauvegarde : poids du profil invalide."));
   const raw = fields[favoritesKey];
-  require(raw == null || Array.isArray(raw), "Sauvegarde : favoris invalides.");
+  require(raw == null || Array.isArray(raw), tr("Sauvegarde : favoris invalides."));
   const favorites = raw == null ? null : (raw as unknown[]).map(id => {
-    require(typeof id === "number" && Number.isInteger(id), "Sauvegarde : favori invalide.");
+    require(typeof id === "number" && Number.isInteger(id), tr("Sauvegarde : favori invalide."));
     return id as number;
   });
   return { ...s, currentBodyweightKg: weight == null ? null : weight as number, favoriteRecordIds: favorites && existingFavorites(s, favorites) };
@@ -76,30 +77,30 @@ export function existingFavorites(s: Snapshot, ids: Iterable<number>): number[] 
 }
 
 export function validate(s: Snapshot): void {
-  require(s.currentBodyweightKg == null || (Number.isFinite(s.currentBodyweightKg) && s.currentBodyweightKg >= 0), "Sauvegarde : poids du profil invalide.");
+  require(s.currentBodyweightKg == null || (Number.isFinite(s.currentBodyweightKg) && s.currentBodyweightKg >= 0), tr("Sauvegarde : poids du profil invalide."));
   const unique = <T>(list: T[]) => new Set(list).size === list.length;
-  require(unique(s.exercises.map(e => e.id)), "Sauvegarde : identifiants d'exercices en double.");
-  require(unique(s.records.map(r => r.id)), "Sauvegarde : identifiants de séries en double.");
-  require(unique(s.goals.map(g => g.id)), "Sauvegarde : identifiants d'objectifs en double.");
+  require(unique(s.exercises.map(e => e.id)), tr("Sauvegarde : identifiants d'exercices en double."));
+  require(unique(s.records.map(r => r.id)), tr("Sauvegarde : identifiants de séries en double."));
+  require(unique(s.goals.map(g => g.id)), tr("Sauvegarde : identifiants d'objectifs en double."));
   for (const e of s.exercises) {
-    require(e.id > 0, `Sauvegarde : identifiant invalide pour l'exercice « ${e.name} ».`);
-    require(Number.isFinite(e.bodyweightKg), `Sauvegarde : poids du corps invalide pour l'exercice « ${e.name} ».`);
+    require(e.id > 0, tr("Sauvegarde : identifiant invalide pour l'exercice « {0} ».", e.name));
+    require(Number.isFinite(e.bodyweightKg), tr("Sauvegarde : poids du corps invalide pour l'exercice « {0} ».", e.name));
   }
   for (const r of s.records) {
-    require(r.id > 0, `Sauvegarde : identifiant invalide pour une série de l'exercice ${r.exerciseId}.`);
-    require(Number.isFinite(r.weight) && Number.isFinite(r.bodyweightKg), `Sauvegarde : poids invalide dans la série ${r.id} (exercice ${r.exerciseId}).`);
-    require(r.rir == null || (r.rir >= 0 && r.rir <= MAX_RIR), `Sauvegarde : RIR invalide dans la série ${r.id} (exercice ${r.exerciseId}).`);
-    require(r.rpe == null || isValidRpe(r.rpe), `Sauvegarde : RPE invalide dans la série ${r.id} (exercice ${r.exerciseId}).`);
-    require(r.rir == null || r.rpe == null, `Sauvegarde : RIR et RPE à la fois dans la série ${r.id} (exercice ${r.exerciseId}).`);
+    require(r.id > 0, tr("Sauvegarde : identifiant invalide pour une série de l'exercice {0}.", r.exerciseId));
+    require(Number.isFinite(r.weight) && Number.isFinite(r.bodyweightKg), tr("Sauvegarde : poids invalide dans la série {0} (exercice {1}).", r.id, r.exerciseId));
+    require(r.rir == null || (r.rir >= 0 && r.rir <= MAX_RIR), tr("Sauvegarde : RIR invalide dans la série {0} (exercice {1}).", r.id, r.exerciseId));
+    require(r.rpe == null || isValidRpe(r.rpe), tr("Sauvegarde : RPE invalide dans la série {0} (exercice {1}).", r.id, r.exerciseId));
+    require(r.rir == null || r.rpe == null, tr("Sauvegarde : RIR et RPE à la fois dans la série {0} (exercice {1}).", r.id, r.exerciseId));
   }
   if (s.favoriteRecordIds) {
-    require(s.favoriteRecordIds.length <= MAX_CLOUD_FAVORITES, "Sauvegarde : trop de favoris.");
+    require(s.favoriteRecordIds.length <= MAX_CLOUD_FAVORITES, tr("Sauvegarde : trop de favoris."));
     const ids = new Set(s.records.map(r => r.id));
-    require(s.favoriteRecordIds.every(id => ids.has(id)), "Sauvegarde : favori sans série correspondante.");
+    require(s.favoriteRecordIds.every(id => ids.has(id)), tr("Sauvegarde : favori sans série correspondante."));
   }
   for (const g of s.goals) {
-    require(g.id.trim() !== "", `Sauvegarde : identifiant manquant pour l'objectif « ${g.name} ».`);
-    require(Number.isFinite(g.targetWeight), `Sauvegarde : poids invalide pour l'objectif « ${g.name} ».`);
+    require(g.id.trim() !== "", tr("Sauvegarde : identifiant manquant pour l'objectif « {0} ».", g.name));
+    require(Number.isFinite(g.targetWeight), tr("Sauvegarde : poids invalide pour l'objectif « {0} ».", g.name));
   }
 }
 
@@ -130,10 +131,10 @@ export function toExportJson(s: Snapshot, now = new Date()): string {
 /** Reads a JSON export of the phone (or of this site), checked like a backup. */
 export function fromExportJson(text: string): Snapshot {
   let json: Row;
-  try { json = JSON.parse(text); } catch { return fail("Ce fichier n’est pas un export JSON de Track."); }
+  try { json = JSON.parse(text); } catch { return fail(tr("Ce fichier n’est pas un export JSON de Track.")); }
   require(json && typeof json === "object" && Array.isArray(json.exercises) && Array.isArray(json.records),
-    "Ce fichier n’est pas un export JSON de Track.");
-  require(json.schemaVersion == null || json.schemaVersion === 1, "Export d’une version de Track plus récente : mets le site à jour.");
+    tr("Ce fichier n’est pas un export JSON de Track."));
+  require(json.schemaVersion == null || json.schemaVersion === 1, tr("Export d’une version de Track plus récente : mets le site à jour."));
   const rows = (value: unknown) => (Array.isArray(value) ? value : []).filter(v => v && typeof v === "object") as Row[];
   // The phone exports a weight of 0 when none is set: no profile weight then, as in the app.
   const weight = typeof json.currentBodyweightKg === "number" && json.currentBodyweightKg > 0 ? json.currentBodyweightKg : null;
@@ -209,7 +210,7 @@ export async function fingerprint(s: Snapshot): Promise<string> {
  */
 export function javaFloat(value: number): string {
   const f = Math.fround(value);
-  if (!Number.isFinite(f)) throw new SnapshotError("Poids non fini dans la sauvegarde.");
+  if (!Number.isFinite(f)) throw new SnapshotError(tr("Poids non fini dans la sauvegarde."));
   if (f === 0) return Object.is(f, -0) ? "-0.0" : "0.0";
   const view = new DataView(new ArrayBuffer(4));
   view.setFloat32(0, Math.abs(f));
