@@ -5,14 +5,14 @@ import { BAUBLES_PER_TREE, MOVIE_MINUTES, REINDEER_KG, SECONDS_PER_REP, isPartia
 import { openDialog } from "./dialogs.ts";
 import { $, esc, icon, num } from "./dom.ts";
 import { weightLabel } from "./exercise.ts";
+import { LOCALE, PERCENT, plural, tr } from "../i18n.ts";
 
 const DOOR_MS = 620;
 const PAPERS = ["cranberry", "pine", "gold", "ice", "night"];
-const fr = (value: number, digits = 0) => value.toLocaleString("fr-FR", { maximumFractionDigits: digits });
-const plural = (n: number, one: string, other: string) => n < 2 ? one : other;
+const fr = (value: number, digits = 0) => value.toLocaleString(LOCALE, { maximumFractionDigits: digits });
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const dateName = (options: Intl.DateTimeFormatOptions) => {
-  const format = new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "UTC" });
+  const format = new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" });
   return (day: string) => format.format(Date.parse(day));
 };
 const longDate = dateName({ day: "numeric", month: "long", year: "numeric" });
@@ -23,41 +23,41 @@ const WEEKDAYS = range(7).map(i => dateName({ weekday: "long" })(`2026-06-0${i +
 // ---------- texts ----------
 
 const TITLES: Record<YearWindow, string> = {
-  consistency: "Tu as tenu la cadence.",
-  reindeer: "Tu as soulevé un troupeau.",
-  volume: "Une année bien chargée.",
-  trees: "Une rép, une boule de Noël.",
-  records: "Tes records de l’année.",
-  favorites: "Tes exercices fétiches.",
-  partyDays: "Tout le monde fêtait. Toi, tu poussais.",
-  weeks: "Semaine après semaine.",
-  movies: "Des films de Noël entiers sous la barre.",
-  verdict: "Le verdict du Père Noël",
+  consistency: tr("Tu as tenu la cadence."),
+  reindeer: tr("Tu as soulevé un troupeau."),
+  volume: tr("Une année bien chargée."),
+  trees: tr("Une rép, une boule de Noël."),
+  records: tr("Tes records de l’année."),
+  favorites: tr("Tes exercices fétiches."),
+  partyDays: tr("Tout le monde fêtait. Toi, tu poussais."),
+  weeks: tr("Semaine après semaine."),
+  movies: tr("Des films de Noël entiers sous la barre."),
+  verdict: tr("Le verdict du Père Noël"),
 };
 
 const YEAR_TITLES: Record<YearTitle, { label: string; reason: (d: YearRewind) => string }> = {
-  christmasGuard: { label: "Lutin de garde", reason: () => "Une séance le 25 décembre. Même les rennes étaient couchés." },
-  metronome: { label: "Métronome des neiges", reason: d => `${d.longestWeekStreak} semaines sans en sauter une.` },
-  foreman: { label: "Chef d’atelier des lutins", reason: d => `${d.trainingDays} jours d’entraînement. L’atelier tourne grâce à toi.` },
-  snowplow: { label: "Déneigeuse à records", reason: d => `Un nouveau record sur ${d.recordCount} exercices. La route est dégagée.` },
-  sleighEngine: { label: "Moteur du traîneau", reason: d => `${fr(d.volumeKg / 1000)} tonnes déplacées. Les rennes demandent ton programme.` },
-  snowflake: { label: "Flocon prometteur", reason: () => "Toutes les avalanches commencent par un flocon." },
+  christmasGuard: { label: tr("Lutin de garde"), reason: () => tr("Une séance le 25 décembre. Même les rennes étaient couchés.") },
+  metronome: { label: tr("Métronome des neiges"), reason: d => tr("{0} semaines sans en sauter une.", d.longestWeekStreak) },
+  foreman: { label: tr("Chef d’atelier des lutins"), reason: d => tr("{0} jours d’entraînement. L’atelier tourne grâce à toi.", d.trainingDays) },
+  snowplow: { label: tr("Déneigeuse à records"), reason: d => tr("Un nouveau record sur {0} exercices. La route est dégagée.", d.recordCount) },
+  sleighEngine: { label: tr("Moteur du traîneau"), reason: d => tr("{0} tonnes déplacées. Les rennes demandent ton programme.", fr(d.volumeKg / 1000)) },
+  snowflake: { label: tr("Flocon prometteur"), reason: () => tr("Toutes les avalanches commencent par un flocon.") },
 };
 
 /** Number and unit shown in the open window, and in large on its page. */
 function figure(window: YearWindow, d: YearRewind): [string, string] {
   const counted = (n: number, one: string, other: string): [string, string] => [fr(n), plural(n, one, other)];
   switch (window) {
-    case "consistency": return counted(d.trainingDays, "jour d’entraînement", "jours d’entraînement");
-    case "reindeer": return counted(reindeer(d), "renne soulevé", "rennes soulevés");
-    case "volume": return [fr(d.volumeKg / 1000, 1), "tonnes de volume"];
-    case "trees": return counted(trees(d), "sapin décoré", "sapins décorés");
-    case "records": return counted(d.recordCount, "exercice avec un nouveau PR", "exercices avec un nouveau PR");
-    case "favorites": return counted(d.exerciseCount, "exercice pratiqué", "exercices pratiqués");
-    case "partyDays": return counted(d.partyDays.length, "séance un jour spécial", "séances un jour spécial");
-    case "weeks": return counted(d.longestWeekStreak, "semaine d’affilée", "semaines d’affilée");
+    case "consistency": return counted(d.trainingDays, tr("jour d’entraînement"), tr("jours d’entraînement"));
+    case "reindeer": return counted(reindeer(d), tr("renne soulevé"), tr("rennes soulevés"));
+    case "volume": return [fr(d.volumeKg / 1000, 1), tr("tonnes de volume")];
+    case "trees": return counted(trees(d), tr("sapin décoré"), tr("sapins décorés"));
+    case "records": return counted(d.recordCount, tr("exercice avec un nouveau PR"), tr("exercices avec un nouveau PR"));
+    case "favorites": return counted(d.exerciseCount, tr("exercice pratiqué"), tr("exercices pratiqués"));
+    case "partyDays": return counted(d.partyDays.length, tr("séance un jour spécial"), tr("séances un jour spécial"));
+    case "weeks": return counted(d.longestWeekStreak, tr("semaine d’affilée"), tr("semaines d’affilée"));
     case "movies": return [fr(movies(d), 1), plural(movies(d), "film de Noël", "films de Noël")];
-    case "verdict": return [YEAR_TITLES[yearTitle(d)].label, `ton titre officiel ${d.year}`];
+    case "verdict": return [YEAR_TITLES[yearTitle(d)].label, tr("ton titre officiel {0}", d.year)];
   }
 }
 
@@ -135,46 +135,46 @@ const bar = (label: string, value: string, share: number, className: string) => 
 /** Bars drawn as candles: the tallest one is lit. */
 function candles(values: number[], names: string[], label: string) {
   const max = Math.max(...values, 1), best = values.indexOf(Math.max(...values));
-  return `<div class="winter-candles" role="img" aria-label="${esc(`${label} : ${names.map((name, i) => `${name} ${values[i]}`).join(", ")}`)}">
-    ${values.map((value, i) => `<div${i === best ? ` class="lit"` : ""}>${i === best ? `<svg viewBox="0 0 12 20"><path fill="#E8792B" d="M6 0Q13.2 13 6 17Q-1.2 13 6 0"/></svg>` : ""}<span>${value}</span><i style="--h:${(value / max).toFixed(3)}"></i><b>${names[i][0].toLocaleUpperCase("fr-FR")}</b></div>`).join("")}</div>`;
+  return `<div class="winter-candles" role="img" aria-label="${esc(tr("{0} : {1}", label, names.map((name, i) => `${name} ${values[i]}`).join(", ")))}">
+    ${values.map((value, i) => `<div${i === best ? ` class="lit"` : ""}>${i === best ? `<svg viewBox="0 0 12 20"><path fill="#E8792B" d="M6 0Q13.2 13 6 17Q-1.2 13 6 0"/></svg>` : ""}<span>${value}</span><i style="--h:${(value / max).toFixed(3)}"></i><b>${names[i][0].toLocaleUpperCase(LOCALE)}</b></div>`).join("")}</div>`;
 }
 
 function body(window: YearWindow, d: YearRewind): string {
   switch (window) {
-    case "consistency": return candles(d.monthlyDays, MONTHS, "Jours d’entraînement par mois")
-      + lead(`Ton mois le plus actif : ${MONTHS[d.monthlyDays.indexOf(Math.max(...d.monthlyDays))]}.`);
+    case "consistency": return candles(d.monthlyDays, MONTHS, tr("Jours d’entraînement par mois"))
+      + lead(tr("Ton mois le plus actif : {0}.", MONTHS[d.monthlyDays.indexOf(Math.max(...d.monthlyDays))]));
     case "reindeer": return `<div class="winter-herd" aria-hidden="true">${range(Math.min(reindeer(d), 12)).map(i => reindeerHead(i === 0, i)).join("")}</div>`
-      + lead("Un par un, à la main, sans en vexer aucun.")
-      + note(`1 renne = ${REINDEER_KG} kg. Volume de l’année : ${fr(d.volumeKg)} kg.`);
+      + lead(tr("Un par un, à la main, sans en vexer aucun."))
+      + note(tr("1 renne = {0} kg. Volume de l’année : {1} kg.", REINDEER_KG, fr(d.volumeKg)));
     case "volume": {
       const max = Math.max(d.volumeKg, d.previousVolumeKg), change = (d.volumeKg / d.previousVolumeKg - 1) * 100;
       return (d.previousVolumeKg > 0 ? bar(String(d.year - 1), `${fr(d.previousVolumeKg)} kg`, d.previousVolumeKg / max, "thick before") + bar(String(d.year), `${fr(d.volumeKg)} kg`, d.volumeKg / max, "thick")
-          + lead(`${change >= 0 ? "+" : ""}${fr(change)} % par rapport à ${d.year - 1}, à la même date.`) : "")
+          + lead(tr("{0}{1} % par rapport à {2}, à la même date.", change >= 0 ? "+" : "", fr(change), d.year - 1)) : "")
         + stats([[fr(d.setCount), plural(d.setCount, "série enregistrée", "séries enregistrées")], [fr(d.reps), plural(d.reps, "répétition", "répétitions")]])
-        + note("Volume = charge × répétitions, poids du corps inclus s’il est renseigné.");
+        + note(tr("Volume = charge × répétitions, poids du corps inclus s’il est renseigné."));
     }
     case "trees": return `<div class="winter-forest" aria-hidden="true">${range(Math.min(trees(d), 14)).map(i => pine(`style="--i:${i}"`, { baubles: true })).join("")}</div>`
-      + lead("À ce rythme, c’est toi qui décores la forêt.")
-      + note(`1 répétition = 1 boule, ${BAUBLES_PER_TREE} boules par sapin. Tu as fait ${fr(d.reps)} répétitions.`);
+      + lead(tr("À ce rythme, c’est toi qui décores la forêt."))
+      + note(tr("1 répétition = 1 boule, {0} boules par sapin. Tu as fait {1} répétitions.", BAUBLES_PER_TREE, fr(d.reps)));
     case "records": return `<ol class="winter-podium">${d.records.map((pr, i) => row(i, pr.exercise.name,
-        pr.exercise.isBodyweight ? `${weightLabel(pr.exercise, pr.record)} × ${pr.record.reps}` : `${num(pr.record.weight)} kg × ${pr.record.reps} reps`,
-        pr.gainPercent == null ? "PR" : `+${fr(pr.gainPercent, 1)} %`)).join("")}</ol>`
-      + note("Meilleure performance de l’année (Epley) comparée à tout ce que tu avais fait avant.");
-    case "favorites": return `<ol class="winter-podium">${d.topExercises.map(([name, sets], i) => row(i, name, `${sets} ${plural(sets, "série", "séries")}`, `${fr(sets * 100 / d.setCount)} %`)).join("")}</ol>
-      <h3>Ta répartition</h3>${d.categories.map(([name, sets], i) => bar(name, `${fr(sets * 100 / d.setCount)} %`, sets / d.categories[0][1], i ? "other" : "")).join("")}`;
+        pr.exercise.isBodyweight ? `${weightLabel(pr.exercise, pr.record)} × ${pr.record.reps}` : tr("{0} kg × {1} reps", num(pr.record.weight), pr.record.reps),
+        pr.gainPercent == null ? "PR" : `+${fr(pr.gainPercent, 1)}${PERCENT}`)).join("")}</ol>`
+      + note(tr("Meilleure performance de l’année (Epley) comparée à tout ce que tu avais fait avant."));
+    case "favorites": return `<ol class="winter-podium">${d.topExercises.map(([name, sets], i) => row(i, name, plural(sets, "{0} série", "{0} séries"), `${fr(sets * 100 / d.setCount)}${PERCENT}`)).join("")}</ol>
+      <h3>${tr("Ta répartition")}</h3>${d.categories.map(([name, sets], i) => bar(tr(name), `${fr(sets * 100 / d.setCount)}${PERCENT}`, sets / d.categories[0][1], i ? "other" : "")).join("")}`;
     case "partyDays": return `<ul class="winter-parties">${d.partyDays.map(day => `<li>${star}<b>${esc(partyDayLabel(day))}</b><span>${esc(shortDate(day))}</span></li>`).join("")}</ul>`
-      + lead("La salle devait être très calme.");
-    case "weeks": return candles(d.weekdayDays, WEEKDAYS, "Jours d’entraînement par jour de la semaine")
-      + lead(`Ton jour préféré : ${WEEKDAYS[d.weekdayDays.indexOf(Math.max(...d.weekdayDays))]}.`)
-      + note("Une semaine compte dès qu’elle contient au moins une séance.");
+      + lead(tr("La salle devait être très calme."));
+    case "weeks": return candles(d.weekdayDays, WEEKDAYS, tr("Jours d’entraînement par jour de la semaine"))
+      + lead(tr("Ton jour préféré : {0}.", WEEKDAYS[d.weekdayDays.indexOf(Math.max(...d.weekdayDays))]))
+      + note(tr("Une semaine compte dès qu’elle contient au moins une séance."));
     case "movies": return `<div class="winter-films" aria-hidden="true">${range(Math.min(Math.max(Math.floor(movies(d)), 1), 18)).map(i => `<i style="--i:${i}">${film}</i>`).join("")}</div>`
-      + lead("Même intrigue à chaque fois : ça descend, ça remonte, et tout finit bien.")
-      + note(`${fr(d.reps)} répétitions × ${SECONDS_PER_REP} s d’effort, pour un film de ${MOVIE_MINUTES} min.`);
+      + lead(tr("Même intrigue à chaque fois : ça descend, ça remonte, et tout finit bien."))
+      + note(tr("{0} répétitions × {1} s d’effort, pour un film de {2} min.", fr(d.reps), SECONDS_PER_REP, MOVIE_MINUTES));
     case "verdict": {
       const title = YEAR_TITLES[yearTitle(d)];
       return `<div class="winter-medal">${star}<b>${esc(title.label)}</b><p>${esc(title.reason(d))}</p></div>`
         + (d.setCount ? stats([figure("consistency", d), figure("volume", d), [fr(d.recordCount), plural(d.recordCount, "nouveau PR", "nouveaux PR")], figure("weeks", d)]) : "")
-        + lead(`Repose-toi, mange une clémentine, et rendez-vous en ${d.year + 1}.`);
+        + lead(tr("Repose-toi, mange une clémentine, et rendez-vous en {0}.", d.year + 1));
     }
   }
 }
@@ -184,38 +184,38 @@ const paper = (window: YearWindow, index: number) => window === "verdict" ? "nig
 
 function page(window: YearWindow, index: number, d: YearRewind, last: boolean) {
   const [value, unit] = figure(window, d);
-  return `<div class="winter-page-top"><span class="winter-kind">${window === "verdict" ? "Dernière fenêtre" : isSilly(window) ? "Statistique loufoque" : "Statistique sérieuse"}</span>
-      <button type="button" class="winter-close" data-back aria-label="Revenir au calendrier">${icon("close")}</button></div>
+  return `<div class="winter-page-top"><span class="winter-kind">${window === "verdict" ? tr("Dernière fenêtre") : isSilly(window) ? tr("Statistique loufoque") : tr("Statistique sérieuse")}</span>
+      <button type="button" class="winter-close" data-back aria-label="${tr("Revenir au calendrier")}">${icon("close")}</button></div>
     <div class="winter-page-scroll"><div class="winter-page-content">
       <div class="winter-page-head"><h2 id="winter-title" tabindex="-1">${esc(TITLES[window])}</h2>
         ${window === "verdict" ? "" : `<p class="winter-big${value.length > 7 ? " long" : ""}"><b>${esc(value)}</b><span>${esc(unit)}</span></p>`}</div>
       <div class="winter-page-body">${body(window, d)}</div></div></div>
-    <div class="winter-page-nav"><button type="button" class="winter-link" data-back>Calendrier</button>
-      <button type="button" class="winter-next" data-next>${last ? "Bonne année !" : `Fenêtre suivante ${icon("chevron")}`}</button></div>`;
+    <div class="winter-page-nav"><button type="button" class="winter-link" data-back>${tr("Calendrier")}</button>
+      <button type="button" class="winter-next" data-next>${last ? tr("Bonne année !") : tr("Fenêtre suivante {0}", icon("chevron"))}</button></div>`;
 }
 
 function door(window: YearWindow, index: number, d: YearRewind) {
   const [value, unit] = figure(window, d), last = window === "verdict";
-  return `<li${last ? ` class="wide"` : ""}><button type="button" class="winter-door" data-door="${index}" aria-label="${last ? "Le verdict" : `Fenêtre ${index + 1}`}, à ouvrir">
+  return `<li${last ? ` class="wide"` : ""}><button type="button" class="winter-door" data-door="${index}" aria-label="${tr("{0}, à ouvrir", last ? tr("Le verdict") : tr("Fenêtre {0}", index + 1))}">
     <span class="winter-inside${value.length > 6 ? " long" : value.length > 4 ? " medium" : ""}"><span class="sr-only">${esc(TITLES[window])}</span> <b>${esc(value)}</b> <small>${esc(unit)}</small></span>
-    <span aria-hidden="true" class="winter-flap ${PAPERS[index % PAPERS.length]}">${last ? `${star}<b>Le verdict</b>` : `<b>${index + 1}</b>`}</span></button></li>`;
+    <span aria-hidden="true" class="winter-flap ${PAPERS[index % PAPERS.length]}">${last ? `${star}<b>${tr("Le verdict")}</b>` : `<b>${index + 1}</b>`}</span></button></li>`;
 }
 
 /** Card of "Mes rewinds": `featured` for the most recent one, much larger than the months. */
 export const yearRewindCard = (d: YearRewind, featured: boolean) => `<button type="button" class="winter-card${featured ? " featured" : ""}" data-year="${d.year}">
-  ${scene(featured, 80)}<span>${featured ? `<em>ÉDITION SPÉCIALE</em>` : ""}<strong>Rewind des fêtes</strong><b>${d.year}</b></span></button>`;
+  ${scene(featured, 80)}<span>${featured ? `<em>${tr("ÉDITION SPÉCIALE")}</em>` : ""}<strong>${tr("Rewind des fêtes")}</strong><b>${d.year}</b></span></button>`;
 
 /** The calendar itself. `onSeen` runs as soon as the user closes it; the returned dialog tells when it is gone. */
 export function yearRewindDialog(d: YearRewind, onSeen: () => void = () => {}) {
   const windows = yearWindows(d);
   return openDialog(`<div class="winter-calendar">
-      <button type="button" class="winter-close" data-finish aria-label="Fermer le rewind">${icon("close")}</button>
-      <div class="winter-cover">${scene(true)}<h2 tabindex="-1" autofocus>Le rewind des fêtes <b>${d.year}</b></h2></div>
+      <button type="button" class="winter-close" data-finish aria-label="${tr("Fermer le rewind")}">${icon("close")}</button>
+      <div class="winter-cover">${scene(true)}<h2 tabindex="-1" autofocus>${tr("Le rewind des fêtes")} <b>${d.year}</b></h2></div>
       <div class="winter-panel"><div>
-        <h3>Ton année, une fenêtre à la fois.</h3>
-        <p>Un vrai bilan et quelques calculs dont personne n’avait besoin.</p>
+        <h3>${tr("Ton année, une fenêtre à la fois.")}</h3>
+        <p>${tr("Un vrai bilan et quelques calculs dont personne n’avait besoin.")}</p>
         <ol class="winter-doors">${windows.map((window, i) => door(window, i, d)).join("")}</ol>
-        <p class="winter-note">${isPartialYear(d) ? `Du 1er janvier au ${longDate(d.through)}. Les derniers jours de l’année s’ajouteront ensuite.` : "Du 1er janvier au 31 décembre, d’après tes séries enregistrées."}</p>
+        <p class="winter-note">${isPartialYear(d) ? tr("Du 1er janvier au {0}. Les derniers jours de l’année s’ajouteront ensuite.", longDate(d.through)) : tr("Du 1er janvier au 31 décembre, d’après tes séries enregistrées.")}</p>
       </div></div>
     </div>
     <section class="winter-page" aria-labelledby="winter-title" hidden></section>`, dialog => {

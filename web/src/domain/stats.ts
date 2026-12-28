@@ -41,14 +41,6 @@ export function weeklyTotals(exercises: Exercise[], records: WorkoutRecord[], co
   });
 }
 
-/** Rounded top of an axis starting at zero, and its step: at most 4 intervals of 1, 2, 2.5 or 5 × 10ⁿ. */
-export function axis(maximum: number): { top: number; step: number } {
-  if (!(maximum > 0)) return { top: 4, step: 1 };
-  const unit = 10 ** Math.floor(Math.log10(maximum / 4));
-  const step = [1, 2, 2.5, 5, 10].map(m => m * unit).find(s => s * 4 >= maximum * (1 - 1e-9))!;
-  return { top: Math.ceil(maximum / step - 1e-9) * step, step };
-}
-
 export interface GoalProgress { best: number; target: number; fraction: number }
 
 /** Best performance of the linked exercise against the performance the goal asks for; null when nothing compares. */
@@ -74,4 +66,16 @@ export function recordSteps(exercise: Exercise, records: WorkoutRecord[], timeZo
     if (value > (steps.at(-1)?.value ?? 0)) steps.push({ date: sets[0].date, value });
   }
   return steps;
+}
+
+/** The climb of a record up to `now` as evenly spaced values: read between the days it was beaten, not as stairs. */
+export function recordCurve(steps: { date: number; value: number }[], now: number, samples = 7): number[] {
+  if (steps.length < 2) return [];
+  const from = steps[0].date;
+  return Array.from({ length: samples }, (_, i) => {
+    const t = from + (now - from) * i / (samples - 1), next = steps.findIndex(s => s.date > t);
+    if (next < 1) return next ? steps.at(-1)!.value : steps[0].value;
+    const a = steps[next - 1], b = steps[next];
+    return a.value + (b.value - a.value) * (t - a.date) / (b.date - a.date);
+  });
 }

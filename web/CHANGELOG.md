@@ -1,5 +1,22 @@
 # Notes de version — Track web
 
+## Version 1.1 RC 1 (version candidate)
+
+Nouvelle interface, nouveaux rewinds et anglais en bêta. La pastille « Bêta » reste en haut de l’accueil jusqu’à la version finale.
+
+**Nouveautés**
+
+- Nouvelle interface, sur téléphone comme sur ordinateur : grands dessins des muscles, cartes à la couleur du groupe, chiffres plus gros. Le minuteur ne change pas.
+- Accueil : le bouton + d’un exercice note une série sans ouvrir sa fiche.
+- Noter une série : le poids se tape au clavier, les répétitions partent de 8 et se règlent avec − et + ou au clavier. Track dit en direct ce que vaut la série, et si c’est un record.
+- Effort d’une série : RIR ou RPE, au choix, directement sous les répétitions (un seul des deux par série). L’interrupteur « Mode pro » disparaît.
+- Anglais, en bêta : Paramètres > Langue. Le choix est gardé par ce navigateur ; les exercices et les notes déjà enregistrés gardent leur texte.
+- Historique d’un exercice : une ligne par séance avec ses séries et son évolution par rapport à la précédente ; un tableau, une colonne par série, sur ordinateur.
+- Records : cartes plus grandes, avec le favori et la coupe ; sur ordinateur, la courbe de chaque record et les trois derniers mis en avant.
+- Mes rewinds s’ouvre depuis le profil, sur téléphone comme sur ordinateur.
+- Sur ordinateur, l’accueil va à l’essentiel (tendance par muscle et derniers exercices) ; tes chiffres et tes semaines sont passés dans Objectifs, le profil en bas de la barre latérale.
+- Nouveaux rewinds mensuels, en 3D comme sur le téléphone : le disque du mois roule jusqu’au calendrier accroché au mur, ton record est gravé sur la barre et ton tonnage coulé dans la kettlebell. Sur ordinateur, ils occupent tout l’écran. La page Mes rewinds montre une icône par mois : plus tu t’es entraîné, plus la barre est chargée.
+
 ## Version 1.0 RC 1 (version candidate)
 
 Track web sort de la phase alpha : toutes les fonctions sont là, il reste la dernière série de vérifications avant la version 1.0. La pastille « Bêta » le rappelle en haut de l’accueil.

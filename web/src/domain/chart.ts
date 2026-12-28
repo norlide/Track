@@ -1,5 +1,6 @@
 // Pure geometry of the exercise charts (WorkoutChartCurve.kt): rounded axis ticks and shape-preserving slopes.
 
+import { plural, tr } from "../i18n.ts";
 export interface ChartScale { minimum: number; maximum: number; ticks: number[] }
 
 /** Rounded ticks with breathing room above and below every sample, including flat series. */
@@ -38,9 +39,9 @@ export const progressionLabelIndices = (count: number) =>
 /** Relative day label of the history (getRelativeTime in AppComponents.kt). */
 export function relativeTime(timestamp: number, now = Date.now()): string {
   const days = Math.trunc((now - timestamp) / 86_400_000);
-  if (days === 0) return "Aujourd'hui";
-  if (days === 1) return "Hier";
-  if (days < 30) return `Il y a ${days} jrs`;
-  if (days < 365) return `Il y a ${Math.trunc(days / 30)} mois`;
-  return `Il y a ${Math.trunc(days / 365)} ans`;
+  if (days === 0) return tr("Aujourd'hui");
+  if (days === 1) return tr("Hier");
+  if (days < 30) return tr("Il y a {0} jrs", days);
+  if (days < 365) return plural(Math.trunc(days / 30), "Il y a {0} mois@@un mois", "Il y a {0} mois");
+  return plural(Math.trunc(days / 365), "Il y a {0} an", "Il y a {0} ans");
 }

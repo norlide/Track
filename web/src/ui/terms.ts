@@ -6,6 +6,7 @@ import { isEmptySnapshot } from "../domain/model.ts";
 import * as store from "../store.ts";
 import { $, onSubmit } from "./dom.ts";
 import { exportData, legalSentence } from "./profile.ts";
+import { tr } from "../i18n.ts";
 
 let shown: Promise<void> | null = null;
 
@@ -17,12 +18,11 @@ function termsDialog(again: boolean): Promise<void> {
     dialog.setAttribute("aria-labelledby", "terms-title");
     // What is already in this browser stays the user's: it can be taken away without accepting.
     const hasData = !isEmptySnapshot(store.data());
-    dialog.innerHTML = `<h3 id="terms-title">${again ? "Nouvelles conditions" : "Avant de commencer"}</h3>
-      <p class="muted">${again ? "Les conditions d’utilisation ont changé. Lis-les et accepte-les pour continuer." : "Lis et accepte les conditions pour utiliser Track."}
-        Sans compte, tes données et ton accord restent dans ce navigateur.</p>
+    dialog.innerHTML = `<h3 id="terms-title">${again ? tr("Nouvelles conditions") : tr("Avant de commencer")}</h3>
+      <p class="muted">${tr("{0} Sans compte, tes données et ton accord restent dans ce navigateur.", again ? tr("Les conditions d’utilisation ont changé. Lis-les et accepte-les pour continuer.") : tr("Lis et accepte les conditions pour utiliser Track."))}</p>
       <form method="dialog">
         <label class="switch legal"><input type="checkbox" name="terms" autofocus><span>${legalSentence()}</span></label>
-        <div class="actions">${hasData ? `<button type="button" class="btn" data-export-first>Exporter mes données</button>` : ""}<button class="btn primary" disabled>Continuer</button></div>
+        <div class="actions">${hasData ? `<button type="button" class="btn" data-export-first>${tr("Exporter mes données")}</button>` : ""}<button class="btn primary" disabled>${tr("Continuer")}</button></div>
       </form>`;
     const box = $<HTMLInputElement>("input", dialog), go = $<HTMLButtonElement>(".primary", dialog);
     let done = false;

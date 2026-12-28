@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { importDemo } from "./helpers.ts";
 
 const SCREENS = [[320, 568], [390, 844], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080], [2560, 1300]] as const;
-const ROUTES = ["#", "#e/1", "#r", "#r/best", "#t", "#p", "#p/s"];
+const ROUTES = ["#", "#e/1", "#r", "#r/best", "#t", "#w", "#p", "#p/s"];
 
 const DESK_ROUTES = [...ROUTES, "#e"];
 
@@ -34,27 +34,24 @@ test("no screen scrolls sideways; each kind of screen gets its own navigation", 
   }
 });
 
-test("computers and tablets: the profile sits in the top right corner of every page, over nothing", async ({ page }) => {
+test("computers and tablets: the profile stays at the bottom of the side bar, on every page, over nothing", async ({ page }) => {
   await importDemo(page);
-  for (const width of [768, 1100, 1920, 2560]) {
-    await page.setViewportSize({ width, height: 900 });
+  for (const [width, height] of [[768, 1024], [1100, 600], [1920, 900]] as const) {
+    await page.setViewportSize({ width, height });
     for (const route of DESK_ROUTES) {
       await page.goto(route);
       await page.locator("html[data-ready]").waitFor({ state: "attached" });
-      const corner = page.getByRole("link", { name: "Profil et données" });
-      await expect(corner, `${width} ${route}`).toHaveCount(1);
-      const box = (await corner.boundingBox())!;
-      expect(box.width, `${width} ${route}`).toBeGreaterThanOrEqual(56);
-      expect(width - (box.x + box.width), `${width} ${route}`).toBeLessThan(40);
-      expect(box.y, `${width} ${route}`).toBeLessThan(40);
-      const touching = await page.evaluate(() => {
-        const avatar = [...document.querySelectorAll(".d-avatar")].find(a => a.getClientRects().length)!, a = avatar.getBoundingClientRect();
-        return [...document.querySelectorAll("main :is(h1, h2, button, a, input)")].filter(e => e !== avatar).filter(e => {
+      const profile = page.locator(".d-side").getByRole("link", { name: "Profil et données" });
+      await expect(profile, `${width} ${route}`).toBeInViewport({ ratio: 1 });
+      if (route.startsWith("#p")) await expect(profile, `${width} ${route}`).toHaveAttribute("aria-current", "page");
+      const covered = await page.evaluate(() => {
+        const profile = document.querySelector(".d-profile")!, a = profile.getBoundingClientRect();
+        return [...document.querySelectorAll(".d-side :is(nav a, button)")].filter(e => {
           const b = e.getBoundingClientRect();
           return b.width && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
         }).map(e => e.outerHTML.slice(0, 80));
       });
-      expect(touching, `${width} ${route}`).toEqual([]);
+      expect(covered, `${width} ${route}`).toEqual([]);
     }
   }
 });
@@ -90,10 +87,10 @@ test("computers: a set added on the page shows in its history and leads the reco
   await dialog.locator("input[name=reps]").fill("3");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.locator(".d-history tbody tr").first()).toContainText("150 kg × 3");
-  await expect(page.locator(".d-strip")).toContainText("150 kg × 3");
+  await expect(page.locator(".d-ex-hero")).toContainText("150 kg × 3");
   await page.goto("#r/best");
   await expect(page.locator(".d-hero").first()).toContainText("Développé couché");
-  await expect(page.locator(".d-hero").first()).toContainText("150kg");
+  await expect(page.locator(".d-hero").first()).toContainText("150 kg");
   const names = page.locator(".d-pr-top b"), sort = page.getByRole("combobox", { name: "Trier par" });
   const total = await names.count();
   await sort.selectOption("name");
@@ -102,10 +99,10 @@ test("computers: a set added on the page shows in its history and leads the reco
   expect(sorted).toEqual(sorted.toSorted((a, b) => a.localeCompare(b, "fr")));
   await sort.selectOption("best");
   await expect(names.first()).toHaveText("Développé couché");
-  await page.getByRole("button", { name: "Pecs", exact: false }).and(page.locator("[data-group]")).click();
+  await page.getByRole("button", { name: "Pecs", exact: true }).click();
   await expect(names).toHaveText(["Développé couché"]);
   await names.first().click();
-  await expect(page.locator("dialog[open]")).toContainText("150 kg x 3");
+  await expect(page.locator("dialog[open]")).toContainText("150 kg × 3");
 });
 
 test("the rest timer runs from the side bar and carries on across the pages and layouts", async ({ page }) => {
@@ -113,7 +110,7 @@ test("the rest timer runs from the side bar and carries on across the pages and 
   await page.goto("./");
   await page.getByRole("button", { name: "Lancer un repos de 2:00" }).click();
   await expect(page.locator(".d-rest b")).toHaveText(/^0[12]:\d\d$/);
-  await page.locator(".d-side a[href='#t']").click();
+  await page.locator(".d-side .d-rest-time").click();
   await expect(page.locator(".d-timer .ring b")).toHaveText(/^0[12]:\d\d$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".d-side")).toHaveCount(0);

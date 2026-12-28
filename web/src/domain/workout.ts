@@ -1,6 +1,7 @@
 // Calculations of WorkoutData.kt and WorkoutLogic.kt (same names, same rules).
 import { MAX_RIR, repsInReserve, type Exercise, type Goal, type WorkoutRecord } from "./model.ts";
 import { isValidRpe } from "./effort.ts";
+import { tr } from "../i18n.ts";
 
 /** Epley. A single rep is worth its load (calculate1RM). */
 export function calculate1RM(weight: number, reps: number): number {
@@ -43,12 +44,12 @@ export function formatWeightDisplay(exercise: Exercise, record: WorkoutRecord): 
   if (!exercise.isBodyweight) return `${kg(record.weight)}kg`;
   const bw = record.bodyweightKg > 0 ? record.bodyweightKg : 0;
   const added = record.weight;
-  if (bw > 0 && added > 0) return `PDC ${kg(bw)}kg + ${kg(added)}kg`;
-  if (bw > 0 && added < 0) return `PDC ${kg(bw)}kg − ${kg(-added)}kg`;
-  if (bw > 0) return `PDC ${kg(bw)}kg`;
-  if (added > 0) return `PDC + ${kg(added)}kg`;
-  if (added < 0) return `PDC − ${kg(-added)}kg`;
-  return "PDC";
+  if (bw > 0 && added > 0) return tr("PDC {0}kg + {1}kg", kg(bw), kg(added));
+  if (bw > 0 && added < 0) return tr("PDC {0}kg − {1}kg", kg(bw), kg(-added));
+  if (bw > 0) return tr("PDC {0}kg", kg(bw));
+  if (added > 0) return tr("PDC + {0}kg", kg(added));
+  if (added < 0) return tr("PDC − {0}kg", kg(-added));
+  return tr("PDC");
 }
 
 /** Repetitions of a set at most (MAX_REPS): beyond, the PC companion refuses the set on import. */

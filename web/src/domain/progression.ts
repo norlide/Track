@@ -2,14 +2,15 @@
 import { groupBy, type Exercise, type WorkoutRecord } from "./model.ts";
 import { dayKey } from "./history.ts";
 import { MAX_ESTIMATED_REPS, countedReps } from "./workout.ts";
+import { LOCALE, tr } from "../i18n.ts";
 
 export interface ProgressionLevel { title: string; minimumPoints: number }
 export const PROGRESSION_LEVELS: ProgressionLevel[] = [
-  { title: "Débutant", minimumPoints: 0 },
-  { title: "Régulier", minimumPoints: 75 },
-  { title: "Confirmé", minimumPoints: 200 },
-  { title: "Avancé", minimumPoints: 500 },
-  { title: "Athlète", minimumPoints: 1000 },
+  { title: tr("Débutant"), minimumPoints: 0 },
+  { title: tr("Régulier"), minimumPoints: 75 },
+  { title: tr("Confirmé"), minimumPoints: 200 },
+  { title: tr("Avancé"), minimumPoints: 500 },
+  { title: tr("Athlète"), minimumPoints: 1000 },
 ];
 
 /** Estimated 1RM shared by Android and the PC: Epley on 1 to 12 reps; null when the set allows no estimate. */
@@ -66,10 +67,10 @@ export function calculateProgressionScore(exercises: Exercise[], records: Workou
 
 /** "Débutant · 0 pts → Régulier · 50 pts" (ProgressionScore.progressScale). */
 export const progressScale = (s: ProgressionScore) => s.nextLevel
-  ? `${s.level.title} · ${s.level.minimumPoints} pts → ${s.nextLevel.title} · ${s.nextLevel.minimumPoints} pts`
-  : `${s.level.title} · ${s.level.minimumPoints} pts`;
+  ? tr("{0} · {1} pts → {2} · {3} pts", s.level.title, s.level.minimumPoints, s.nextLevel.title, s.nextLevel.minimumPoints)
+  : tr("{0} · {1} pts", s.level.title, s.level.minimumPoints);
 
 /** "Palier Débutant → Régulier : 12 / 50 pts · 24,0 %" (ProgressionScore.progressLabel). */
 export const progressLabel = (s: ProgressionScore) => s.nextLevel
-  ? `Palier ${s.level.title} → ${s.nextLevel.title} : ${s.points - s.level.minimumPoints} / ${s.nextLevel.minimumPoints - s.level.minimumPoints} pts · ${(s.progress * 100).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
-  : "Tous les niveaux atteints";
+  ? tr("Palier {0} → {1} : {2} / {3} pts · {4} %", s.level.title, s.nextLevel.title, s.points - s.level.minimumPoints, s.nextLevel.minimumPoints - s.level.minimumPoints, (s.progress * 100).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }))
+  : tr("Tous les niveaux atteints");

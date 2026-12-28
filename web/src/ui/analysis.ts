@@ -13,10 +13,10 @@ import * as cloud from "../cloud/session.ts";
 import { pref, setPref } from "../storage.ts";
 import { openDialog } from "./dialogs.ts";
 import { $, esc, icon } from "./dom.ts";
+import { plural, tr } from "../i18n.ts";
 
 const PREVIEW_RAW_CHARS = 4_000;
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-const plural = (n: number, one: string, other: string) => `${n} ${n < 2 ? one : other}`;
 /** Each account keeps its own last analysis on this browser, as on the phone. */
 const owner = () => cloud.currentAccount()?.uid ?? "guest";
 const lastKey = () => `analysis.last.${owner()}`;
@@ -30,14 +30,14 @@ function analysisSource(): AnalysisSource {
 }
 
 function sizeLabel(bytes: number) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} Ko`;
-  return `${(bytes / 1048576).toFixed(1)} Mo`;
+  if (bytes < 1024) return tr("{0} o", bytes);
+  if (bytes < 1024 * 1024) return tr("{0} Ko", Math.ceil(bytes / 1024));
+  return tr("{0} Mo", (bytes / 1048576).toFixed(1));
 }
 
 function daysAgo(at: number) {
   const days = Math.max(0, Math.round((Date.parse(dayKey(Date.now())) - Date.parse(dayKey(at))) / 86_400_000));
-  return days === 0 ? "aujourd'hui" : days === 1 ? "hier" : `il y a ${days} jours`;
+  return days === 0 ? tr("aujourd'hui") : days === 1 ? tr("hier") : tr("il y a {0} jours", days);
 }
 
 function saveText(text: string, name: string) {
@@ -74,21 +74,21 @@ export function analysisDialog(exercise?: Exercise) {
     const source = analysisSource();
     const scoped = choice.exerciseIds.map(id => {
       const found = source.exercises.find(e => e.id === id);
-      if (!found) throw new Error("Cet exercice n'existe plus. Choisis une autre analyse.");
+      if (!found) throw new Error(tr("Cet exercice n'existe plus. Choisis une autre analyse."));
       return found;
     }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
     const ask = analysisPrompt(choice.preset, choice.question, scoped.map(e => e.name));
-    if (ask == null) throw new Error("Écris ta question.");
+    if (ask == null) throw new Error(tr("Écris ta question."));
     const data = buildAnalysisData(source, choice.period, choice.exerciseIds, Date.now(), zone());
-    const label = scoped.length === 0 ? null : scoped.length === 1 ? scoped[0].name : plural(scoped.length, "exercice", "exercices");
+    const label = scoped.length === 0 ? null : scoped.length === 1 ? scoped[0].name : plural(scoped.length, "{0} exercice", "{0} exercices");
     return { ask, text: analysisDocument(data, ask), name: analysisFileName(dayKey(Date.now()), label) };
   }
   const remember = (choice: AnalysisChoice) => setPref(lastKey(), analysisChoiceToJson({ ...choice, at: Date.now() }));
 
   openDialog(`<div class="analysis">
       <div class="analysis-top">
-        <button type="button" class="icon-btn round" data-close aria-label="${exercise ? "Retour à l'exercice" : "Retour au profil"}">${icon("back")}</button>
-        <span><h3>Analyse avec une IA</h3>${exercise ? `<small>${esc(exercise.name)}</small>` : ""}</span>
+        <button type="button" class="icon-btn round" data-close aria-label="${exercise ? tr("Retour à l'exercice") : tr("Retour au profil")}">${icon("back")}</button>
+        <span><h3>${tr("Analyse avec une IA")}</h3>${exercise ? `<small>${esc(exercise.name)}</small>` : ""}</span>
       </div>
       <div data-body></div>
     </div>`, d => {
@@ -104,49 +104,49 @@ export function analysisDialog(exercise?: Exercise) {
       const brand = ANALYSIS_ASSISTANTS[assistant].brand;
       const scopeName = (choice: AnalysisChoice) => exercise || !choice.exerciseIds.length ? null
         : choice.exerciseIds.length === 1 ? store.data().exercises.find(e => e.id === choice.exerciseIds[0])?.name ?? null
-        : plural(choice.exerciseIds.length, "exercice", "exercices");
+        : plural(choice.exerciseIds.length, "{0} exercice", "{0} exercices");
       body.innerHTML = `
         ${previous ? `<button type="button" class="analysis-replay" data-replay${busy ? " disabled" : ""}>${icon("replay")}
-          <span><b>Relancer ma dernière analyse</b><small>${esc([`${ANALYSIS_PRESETS[previous.preset].emoji} ${ANALYSIS_PRESETS[previous.preset].label}`,
+          <span><b>${tr("Relancer ma dernière analyse")}</b><small>${esc([`${ANALYSIS_PRESETS[previous.preset].emoji} ${ANALYSIS_PRESETS[previous.preset].label}`,
             scopeName(previous), ANALYSIS_PERIODS[previous.period].label, assistantLabel(previous.assistant), daysAgo(previous.at)].filter(Boolean).join(" · "))}</small></span>
           ${icon("chevron")}</button>` : ""}
-        <p class="analysis-title">Que veux-tu savoir ?</p>
-        <div class="preset-grid" role="radiogroup" aria-label="Que veux-tu savoir ?">${(Object.keys(ANALYSIS_PRESETS) as AnalysisPreset[]).map(key =>
+        <p class="analysis-title">${tr("Que veux-tu savoir ?")}</p>
+        <div class="preset-grid" role="radiogroup" aria-label="${tr("Que veux-tu savoir ?")}">${(Object.keys(ANALYSIS_PRESETS) as AnalysisPreset[]).map(key =>
           `<button type="button" class="preset${key === preset ? " on" : ""}" role="radio" aria-checked="${key === preset}" data-preset="${key}">
             <span aria-hidden="true">${ANALYSIS_PRESETS[key].emoji}</span><span class="grow">${esc(ANALYSIS_PRESETS[key].label)}</span>${key === preset ? icon("check") : ""}</button>`).join("")}</div>
-        ${preset === "Custom" ? `<textarea name="question" rows="3" maxlength="1000" aria-label="Ta question" placeholder="Ex. : pourquoi mon squat n'avance plus ?">${esc(question)}</textarea>` : ""}
-        ${exercise ? "" : `<p class="analysis-title">Exercices</p>
+        ${preset === "Custom" ? `<textarea name="question" rows="3" maxlength="1000" aria-label="${tr("Ta question")}" placeholder="${tr("Ex. : pourquoi mon squat n'avance plus ?")}">${esc(question)}</textarea>` : ""}
+        ${exercise ? "" : `<p class="analysis-title">${tr("Exercices")}</p>
           <button type="button" class="analysis-pick${names.length ? " on" : ""}" data-pick>${icon("dumbbell")}
-            <span class="grow">${esc(names.length ? names.map(e => e.name).join(", ") : "Tous les exercices")}</span><em>Choisir</em>${icon("chevron")}</button>`}
-        <p class="analysis-title">Période</p>
+            <span class="grow">${esc(names.length ? names.map(e => e.name).join(", ") : tr("Tous les exercices"))}</span><em>${tr("Choisir")}</em>${icon("chevron")}</button>`}
+        <p class="analysis-title">${tr("Période")}</p>
         <div class="chips">${(Object.keys(ANALYSIS_PERIODS) as AnalysisPeriod[]).map(key =>
           `<button type="button" class="chip ghost${key === period ? " on" : ""}" aria-pressed="${key === period}" data-period="${key}">${esc(ANALYSIS_PERIODS[key].label)}</button>`).join("")}</div>
-        <p class="analysis-title">Envoyer à</p>
+        <p class="analysis-title">${tr("Envoyer à")}</p>
         <div class="chips">${(Object.keys(ANALYSIS_ASSISTANTS) as AnalysisAssistant[]).map(key =>
           `<button type="button" class="chip ghost${key === assistant ? " on" : ""}" aria-pressed="${key === assistant}" data-assistant="${key}">${esc(assistantLabel(key))}</button>`).join("")}</div>
         <div class="analysis-file">
-          <p>${icon("file")}<span data-stats>${esc([plural(data.stats.sessions, "séance", "séances"), plural(data.stats.exercises, "exercice", "exercices"),
-            plural(data.stats.sets, "série", "séries"), plural(data.stats.goals, "objectif", "objectifs")].join(" · ") + (size == null ? "" : ` · ${sizeLabel(size)}`))}</span></p>
-          ${data.stats.sets === 0 ? `<p class="analysis-warn">Aucune série sur cette période : choisis une période plus longue.</p>` : ""}
+          <p>${icon("file")}<span data-stats>${esc([plural(data.stats.sessions, "{0} séance", "{0} séances"), plural(data.stats.exercises, "{0} exercice", "{0} exercices"),
+            plural(data.stats.sets, "{0} série", "{0} séries"), plural(data.stats.goals, "{0} objectif", "{0} objectifs")].join(" · ") + (size == null ? "" : ` · ${sizeLabel(size)}`))}</span></p>
+          ${data.stats.sets === 0 ? `<p class="analysis-warn">${tr("Aucune série sur cette période : choisis une période plus longue.")}</p>` : ""}
           <div class="analysis-links">
-            <button type="button" class="link-btn" data-preview${prompt == null ? " disabled" : ""}>Voir le contenu</button>
-            <button type="button" class="link-btn muted" data-details aria-expanded="${showDetails}">${showDetails ? "Masquer les détails" : "Quelles données sont partagées ?"}</button>
+            <button type="button" class="link-btn" data-preview${prompt == null ? " disabled" : ""}>${tr("Voir le contenu")}</button>
+            <button type="button" class="link-btn muted" data-details aria-expanded="${showDetails}">${showDetails ? tr("Masquer les détails") : tr("Quelles données sont partagées ?")}</button>
           </div>
-          ${showDetails ? `<p class="hint">Un résumé chiffré (séances, records, volume, objectifs) puis le détail des séries de la période : charges, répétitions, notes et favoris. Sans photos, vidéos ni identifiants de compte. Le fichier est un instantané : refais un export pour actualiser l'analyse.</p>` : ""}
+          ${showDetails ? `<p class="hint">${tr("Un résumé chiffré (séances, records, volume, objectifs) puis le détail des séries de la période : charges, répétitions, notes et favoris. Sans photos, vidéos ni identifiants de compte. Le fichier est un instantané : refais un export pour actualiser l'analyse.")}</p>` : ""}
         </div>
         <p class="analysis-message" role="status">${esc(message)}</p>
         <div class="analysis-actions">
-          <button type="button" class="btn primary" data-send${busy || prompt == null ? " disabled" : ""}>${icon("share")} ${esc(busy ? "Préparation…" : brand ? `Envoyer à ${brand}` : "Partager le fichier")}</button>
-          <button type="button" class="btn" data-save${busy || prompt == null ? " disabled" : ""}>${icon("download")} Enregistrer</button>
+          <button type="button" class="btn primary" data-send${busy || prompt == null ? " disabled" : ""}>${icon("share")} ${esc(busy ? tr("Préparation…") : brand ? tr("Envoyer à {0}", brand) : tr("Partager le fichier"))}</button>
+          <button type="button" class="btn" data-save${busy || prompt == null ? " disabled" : ""}>${icon("download")} ${tr("Enregistrer")}</button>
         </div>
-        <p class="hint">${brand ? `Le fichier est enregistré et la demande copiée : dans ${esc(brand)}, joins le fichier avec +, puis colle la demande.`
-          : "La demande est aussi copiée : si elle n'apparaît pas dans le chat, colle-la."}</p>`;
+        <p class="hint">${brand ? tr("Le fichier est enregistré et la demande copiée : dans {0}, joins le fichier avec +, puis colle la demande.", esc(brand))
+          : tr("La demande est aussi copiée : si elle n'apparaît pas dans le chat, colle-la.")}</p>`;
     };
 
     const run = async (block: () => Promise<string>) => {
       busy = true; message = ""; draw();
       try { message = await block(); }
-      catch (e) { message = e instanceof Error && e.message ? e.message : "Export impossible. Réessaie."; }
+      catch (e) { message = e instanceof Error && e.message ? e.message : tr("Export impossible. Réessaie."); }
       finally { busy = false; draw(); }
     };
 
@@ -158,17 +158,17 @@ export function analysisDialog(exercise?: Exercise) {
       if (url) {
         saveText(text, name);
         window.open(url, "_blank", "noopener");
-        return (await copied) ? `Fichier enregistré et demande copiée : joins « ${name} » avec + dans le chat, puis colle la demande.`
-          : `Fichier enregistré : joins « ${name} » avec + dans le chat, puis écris ta demande.`;
+        return (await copied) ? tr("Fichier enregistré et demande copiée : joins « {0} » avec + dans le chat, puis colle la demande.", name)
+          : tr("Fichier enregistré : joins « {0} » avec + dans le chat, puis écris ta demande.", name);
       }
       const file = new File([text], name, { type: "text/plain" });
       if (navigator.canShare?.({ files: [file] })) {
         try { await navigator.share({ files: [file], text: ask, title: name }); }
         catch (e) { if ((e as Error).name === "AbortError") return ""; throw e; }
-        return (await copied) ? "Demande copiée : colle-la dans le chat si elle n'apparaît pas." : "";
+        return (await copied) ? tr("Demande copiée : colle-la dans le chat si elle n'apparaît pas.") : "";
       }
       saveText(text, name);
-      return "Partage indisponible sur ce navigateur : le fichier est enregistré. Joins-le dans le chat avec +, puis colle la demande copiée.";
+      return tr("Partage indisponible sur ce navigateur : le fichier est enregistré. Joins-le dans le chat avec +, puis colle la demande copiée.");
     });
 
     body.addEventListener("click", event => {
@@ -194,7 +194,7 @@ export function analysisDialog(exercise?: Exercise) {
           const { ask, text, name } = prepare(choice);
           saveText(text, name);
           remember(choice);
-          return (await copy(ask)) ? "Fichier enregistré. Joins-le dans le chat avec +, puis colle la demande copiée." : "Fichier enregistré. Joins-le dans le chat avec +.";
+          return (await copy(ask)) ? tr("Fichier enregistré. Joins-le dans le chat avec +, puis colle la demande copiée.") : tr("Fichier enregistré. Joins-le dans le chat avec +.");
         });
         return;
       }
@@ -220,9 +220,9 @@ export function analysisDialog(exercise?: Exercise) {
 /** The file as the AI will receive it; the raw data are cut to stay quick to read. */
 function previewDialog(text: string) {
   const cut = Math.max(text.indexOf("```json"), 0) + PREVIEW_RAW_CHARS;
-  const shown = text.length <= cut ? text : `${text.slice(0, cut)}\n…\n(aperçu tronqué : le fichier contient toutes les séries de la période)`;
+  const shown = text.length <= cut ? text : tr("{0}\n…\n(aperçu tronqué : le fichier contient toutes les séries de la période)", text.slice(0, cut));
   openDialog(`<div class="analysis-preview">
-      <div class="analysis-top"><h3>Contenu du fichier</h3><button type="button" class="icon-btn plain" data-close aria-label="Fermer">${icon("close")}</button></div>
+      <div class="analysis-top"><h3>${tr("Contenu du fichier")}</h3><button type="button" class="icon-btn plain" data-close aria-label="${tr("Fermer")}">${icon("close")}</button></div>
       <pre tabindex="0">${esc(shown)}</pre>
     </div>`, d => d.classList.add("analysis-dialog"));
 }
@@ -237,22 +237,22 @@ function exercisePicker(period: AnalysisPeriod, initial: Set<number>, onConfirm:
   const selection = new Set(initial);
   openDialog(`<div class="analysis-picker">
       <div class="analysis-top">
-        <button type="button" class="icon-btn round" data-close aria-label="Retour">${icon("back")}</button>
-        <h3>Exercices à analyser</h3>
+        <button type="button" class="icon-btn round" data-close aria-label="${tr("Retour")}">${icon("back")}</button>
+        <h3>${tr("Exercices à analyser")}</h3>
       </div>
-      ${exercises.length > 8 ? `<label class="search-field">${icon("search")}<input type="search" name="q" maxlength="60" placeholder="Rechercher un exercice" aria-label="Rechercher un exercice"></label>` : ""}
-      <label class="pick-row all"><input type="checkbox" data-all><b>Tous les exercices</b></label>
+      ${exercises.length > 8 ? `<label class="search-field">${icon("search")}<input type="search" name="q" maxlength="60" placeholder="${tr("Rechercher un exercice")}" aria-label="${tr("Rechercher un exercice")}"></label>` : ""}
+      <label class="pick-row all"><input type="checkbox" data-all><b>${tr("Tous les exercices")}</b></label>
       <div class="pick-list">${exercises.map(e => `<label class="pick-row" data-name="${esc(e.name.toLowerCase())}">
         <input type="checkbox" value="${e.id}"><span><span class="pick-name">${esc(e.name)}</span>
-        <small>${esc(e.category)} · ${plural(counts.get(e.id) ?? 0, "série", "séries")}</small></span></label>`).join("")}</div>
+        <small>${esc(tr(e.category))} · ${plural(counts.get(e.id) ?? 0, "{0} série", "{0} séries")}</small></span></label>`).join("")}</div>
       <button type="button" class="btn primary big" data-confirm></button>
     </div>`, (d, close) => {
     d.classList.add("analysis-dialog");
     const sync = () => {
       $<HTMLInputElement>("[data-all]", d).checked = selection.size === 0;
       d.querySelectorAll<HTMLInputElement>(".pick-list input").forEach(box => { box.checked = selection.has(Number(box.value)); });
-      $("[data-confirm]", d).textContent = selection.size === 0 ? "Analyser tous les exercices"
-        : `Analyser ${plural(selection.size, "exercice", "exercices")}`;
+      $("[data-confirm]", d).textContent = selection.size === 0 ? tr("Analyser tous les exercices")
+        : tr("Analyser {0}", plural(selection.size, "{0} exercice", "{0} exercices"));
     };
     $("[data-all]", d).addEventListener("change", () => { selection.clear(); sync(); });
     d.querySelector(".pick-list")!.addEventListener("change", event => {

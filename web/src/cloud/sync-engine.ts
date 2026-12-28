@@ -12,6 +12,7 @@ import { cloudFavoritesToAdopt, decideSync, restoredFavoriteIds, withFavorites, 
 import { mergeSnapshots } from "../domain/merge.ts";
 import { dataSummary, SYNC_SOURCES, type DataSummary } from "../domain/copies.ts";
 import { CloudChangedError, type CloudRootRevision, type CloudStore } from "./types.ts";
+import { tr } from "../i18n.ts";
 
 /** Sync status (SyncStatus in AppState.kt). Labels come from syncLabel, never stored as state. */
 export type SyncStatus =
@@ -21,23 +22,23 @@ export type SyncStatus =
   | { kind: "choiceRequired"; legacyBackup: boolean }
   | { kind: "error"; step: "signIn" | "signOut" | "sync" | "restore"; detail: string };
 
-const STEP_LABELS = { signIn: "Erreur de connexion", signOut: "Erreur à la déconnexion", sync: "Erreur de synchronisation", restore: "Erreur de récupération" };
+const STEP_LABELS = { signIn: tr("Erreur de connexion"), signOut: tr("Erreur à la déconnexion"), sync: tr("Erreur de synchronisation"), restore: tr("Erreur de récupération") };
 
 export function syncLabel(s: SyncStatus): string {
   switch (s.kind) {
-    case "notChecked": return "Non vérifiée";
-    case "disabled": return "Désactivée";
-    case "signingIn": return "Identification…";
-    case "syncing": return "Synchronisation…";
-    case "restoring": return "Récupération…";
-    case "upToDate": return "À jour";
-    case "slowConnection": return "Connexion lente : données locales conservées";
-    case "cloudEmpty": return "Cloud vide : données locales conservées";
-    case "merged": return "Modifications des deux appareils fusionnées";
-    case "mergePending": return "Fusion en attente : le cloud a encore changé";
-    case "offline": return "Hors ligne : synchronisation au retour du réseau";
-    case "updateRequired": return "Compte utilisé avec une version plus récente de Track";
-    case "choiceRequired": return s.legacyBackup ? "Ancienne sauvegarde différente : choix requis" : "Données différentes : choix requis";
+    case "notChecked": return tr("Non vérifiée");
+    case "disabled": return tr("Désactivée");
+    case "signingIn": return tr("Identification…");
+    case "syncing": return tr("Synchronisation…");
+    case "restoring": return tr("Récupération…");
+    case "upToDate": return tr("À jour");
+    case "slowConnection": return tr("Connexion lente : données locales conservées");
+    case "cloudEmpty": return tr("Cloud vide : données locales conservées");
+    case "merged": return tr("Modifications des deux appareils fusionnées");
+    case "mergePending": return tr("Fusion en attente : le cloud a encore changé");
+    case "offline": return tr("Hors ligne : synchronisation au retour du réseau");
+    case "updateRequired": return tr("Compte utilisé avec une version plus récente de Track");
+    case "choiceRequired": return s.legacyBackup ? tr("Ancienne sauvegarde différente : choix requis") : tr("Données différentes : choix requis");
     case "error": return s.detail ? `${STEP_LABELS[s.step]}. ${s.detail}` : STEP_LABELS[s.step];
   }
 }
@@ -70,14 +71,14 @@ export interface SyncMemory {
 /** `cloud`: what the cloud contains, to compare both versions before choosing. */
 export interface SyncConflict { revision: string; message: string | null; cloud: DataSummary }
 
-export class TimeoutError extends Error { constructor() { super("Connexion trop lente."); } }
+export class TimeoutError extends Error { constructor() { super(tr("Connexion trop lente.")); } }
 const withTimeout = <T>(work: Promise<T>, ms: number) => {
   let timer: ReturnType<typeof setTimeout>;
   return Promise.race([work, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new TimeoutError()), ms); })])
     .finally(() => clearTimeout(timer));
 };
 
-const DEFAULT_MESSAGE = "Ce navigateur et le cloud contiennent des données différentes. Choisis la version à conserver.";
+const DEFAULT_MESSAGE = tr("Ce navigateur et le cloud contiennent des données différentes. Choisis la version à conserver.");
 
 export class SyncEngine {
   status: SyncStatus = { kind: "notChecked" };
@@ -133,7 +134,7 @@ export class SyncEngine {
     if (error instanceof AppUpdateRequiredError) return this.setStatus({ kind: "updateRequired" });
     if (this.options.online && !this.options.online()) return this.setStatus({ kind: "offline" });
     const detail = error instanceof Error ? error.message : String(error);
-    const denied = /permission/i.test(detail) ? "Accès refusé : reconnecte-toi avec le compte Google de l'app." : detail;
+    const denied = /permission/i.test(detail) ? tr("Accès refusé : reconnecte-toi avec le compte Google de l'app.") : detail;
     this.setStatus({ kind: "error", step, detail: denied });
   }
 
@@ -232,9 +233,9 @@ export class SyncEngine {
         }
         if (remote.requiresLegacyReview) {
           const s = remote.snapshot;
-          message = `Les sauvegardes de l'ancienne et de la nouvelle version sont différentes. L'ancienne sauvegarde contient ${s.exercises.length} exercices, ${s.records.length} séries et ${s.goals.length} objectifs. Choisis la version à conserver et utilise la version récente sur tes appareils. Les données remplacées restent sauvegardées.`;
+          message = tr("Les sauvegardes de l'ancienne et de la nouvelle version sont différentes. L'ancienne sauvegarde contient {0} exercices, {1} séries et {2} objectifs. Choisis la version à conserver et utilise la version récente sur tes appareils. Les données remplacées restent sauvegardées.", s.exercises.length, s.records.length, s.goals.length);
         } else if (remote.snapshot.currentBodyweightKg != null && remote.snapshot.currentBodyweightKg !== local.currentBodyweightKg) {
-          message = `Poids du corps différents : navigateur ${local.currentBodyweightKg ?? 0} kg, cloud ${remote.snapshot.currentBodyweightKg} kg. Choisis la version à conserver pour tes données et ton profil.`;
+          message = tr("Poids du corps différents : navigateur {0} kg, cloud {1} kg. Choisis la version à conserver pour tes données et ton profil.", local.currentBodyweightKg ?? 0, remote.snapshot.currentBodyweightKg);
         }
         this.conflict = { revision: remote.revision, message: message ?? DEFAULT_MESSAGE, cloud: dataSummary(remote.snapshot) };
         this.setStatus({ kind: "choiceRequired", legacyBackup: remote.requiresLegacyReview });
@@ -251,7 +252,7 @@ export class SyncEngine {
     const base = await this.memory.readBase(this.uid).catch(() => null);
     if (!base || await fingerprint(base) !== previousFingerprint) return null;
     const result = mergeSnapshots(base, local, remote.snapshot);
-    if (result.kind === "conflict") return `${result.reason} Choisis la version à conserver : l'autre reste sauvegardée.`;
+    if (result.kind === "conflict") return tr("{0} Choisis la version à conserver : l'autre reste sauvegardée.", result.reason);
     const localFingerprint = await fingerprint(local);
     const applied = await this.local.exclusive(async current =>
       // A set saved during the merge: start again rather than overwrite it.

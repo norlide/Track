@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { importDemo } from "./helpers.ts";
 
-const SCREENS = ["#", "#e/1", "#e/3", "#r", "#r/best", "#t", "#p", "#p/s"];
+const SCREENS = ["#", "#e/1", "#e/3", "#r", "#r/best", "#t", "#w", "#p", "#p/s"];
 
 async function problems(page: import("@playwright/test").Page, label: string) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -38,9 +38,10 @@ test("no accessibility problem in the dialogs", async ({ page }) => {
   const dialogs: [string, string, string][] = [
     ["#", "main [data-add]", "nouvel exercice"],
     ["#e/1", "main [data-add]", "nouvelle série"],
-    ["#e/1", "main [data-edit]", "modifier l’exercice"],
+    ["#e/1", "main [data-menu]", "options de l’exercice"],
+    ["#e/1", "main [data-menu] >> dialog[open] [data-edit]", "modifier l’exercice"],
     ["#e/1", "main [data-analysis]", "analyse IA"],
-    ["#e/1", "main [data-methods]", "méthodes de calcul"],
+    ["#e/1", "main [data-menu] >> dialog[open] [data-methods]", "méthodes de calcul"],
     ["#e/1", "main .setrow", "actions d’une série"],
     ["#r", "main [data-add-goal]", "nouvel objectif"],
     ["#r", "main [data-levels]", "niveaux"],
@@ -49,7 +50,7 @@ test("no accessibility problem in the dialogs", async ({ page }) => {
   for (const [screen, opener, label] of dialogs) {
     await page.goto(`./${screen}`);
     if (opener.includes("setrow")) await openLatestDay(page);
-    await page.locator(opener).first().click();
+    for (const step of opener.split(" >> ")) await page.locator(step).first().click();
     found.push(...await dialogProblems(page, `${screen} ${label}`));
   }
   expect(found, found.join("\n")).toEqual([]);
@@ -92,7 +93,7 @@ test("no accessibility problem on tablets and computers", async ({ page }) => {
   await importDemo(page);
   for (const [width, height] of [[768, 1024], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    for (const screen of ["#", "#e", "#e/1", "#e/3", "#r", "#r/best", "#t", "#p"]) {
+    for (const screen of ["#", "#e", "#e/1", "#e/3", "#r", "#r/best", "#t", "#w", "#p"]) {
       await page.goto(`./${screen}`);
       await page.waitForTimeout(200);
       found.push(...await problems(page, `${width} ${screen}`));
@@ -147,7 +148,7 @@ test("with a contrast theme, dialogs are opaque and the selected choice stands o
   const background = (selector: string) => page.locator(selector).first().evaluate(e => getComputedStyle(e).backgroundColor);
 
   await page.goto("./#r");
-  expect(await background('.underline-tabs a[aria-current="page"]')).toBe(highlight);
+  expect(await background('.seg.tabs a[aria-current="page"]')).toBe(highlight);
   expect(await background('nav.bottom a[aria-current="page"]')).toBe(highlight);
 
   await page.goto("./#t");

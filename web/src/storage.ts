@@ -2,6 +2,7 @@
 // room for years of sets (localStorage stops at about 5 MB). Small device preferences stay in localStorage.
 import { isEmptySnapshot, type Snapshot } from "./domain/model.ts";
 import { addedCopy, copiesFor, type RestoreCopy } from "./domain/copies.ts";
+import { LANGUAGE_KEY, tr, trKey } from "./i18n.ts";
 
 const DB = "track";
 const STORE = "kv";
@@ -34,9 +35,9 @@ const lostConnection = (error: unknown) => error instanceof DOMException && ["In
 /** Messages the user can act on, instead of the browser's own (in English, technical). */
 function readable(error: unknown): unknown {
   if (error instanceof DOMException && error.name === "QuotaExceededError") {
-    return new Error("Le stockage du navigateur est plein : libère de la place sur l’appareil, puis réessaie.");
+    return new Error(tr("Le stockage du navigateur est plein : libère de la place sur l’appareil, puis réessaie."));
   }
-  return error ?? new Error("Écriture impossible dans le navigateur.");
+  return error ?? new Error(tr("Écriture impossible dans le navigateur."));
 }
 
 /** Runs one transaction on the open connection, once more on a new one if the browser dropped it. */
@@ -119,7 +120,7 @@ export function replaceSnapshot(next: Snapshot, previous: Snapshot, source: stri
 
 /** Keeps the cloud backup the user chose to replace (keepReplacedCloud on the phone); not twice after a retry. */
 export const keepReplacedCloud = (owner: string, snapshot: Snapshot, fingerprint: string) => run("readwrite", s =>
-  addCopy(s, { source: "remplacement par ce navigateur", snapshot, requested: true, owner, fingerprint })).then(() => {});
+  addCopy(s, { source: trKey("remplacement par ce navigateur"), snapshot, requested: true, owner, fingerprint })).then(() => {});
 
 export const restoreCopies = (account: string | null) => run<RestoreCopy[]>("readonly", s => s.getAll(COPIES()))
   .then(list => copiesFor(list ?? [], account));
@@ -135,7 +136,7 @@ export async function eraseAll(): Promise<number> {
     rev = s.get(REV) as IDBRequest<number | undefined>;
     rev.onsuccess = () => { s.clear(); s.put((rev!.result ?? 0) + 1, REV); };
   });
-  for (const key of Object.keys(localStorage)) if (key.startsWith("track.")) localStorage.removeItem(key);
+  for (const key of Object.keys(localStorage)) if (key.startsWith("track.") && key !== LANGUAGE_KEY) localStorage.removeItem(key);
   return (rev?.result ?? 0) + 1;
 }
 

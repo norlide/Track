@@ -36,13 +36,13 @@ test("offered once from December 25, before the rewind of the month, and kept in
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 
   await page.goto("./#p");
-  await page.getByRole("button", { name: "Mes rewinds" }).click();
-  const cards = page.locator("dialog[open] .rewind-months > button");
+  await page.getByRole("link", { name: "Mes rewinds" }).click();
+  const cards = page.locator("main .rewind-years > button");
   await expect(cards.first()).toContainText("Rewind des fêtes");
   await expect(cards.first()).toHaveClass(/featured/);
   await cards.first().click();
   await closeCalendar(page);
-  await expect(page.locator("dialog[open] .rewind-library")).toBeVisible();
+  await expect(page.locator("main .rewind-library")).toBeVisible();
 });
 
 test("never opens over the terms to accept: it follows the agreement", async ({ page }) => {
@@ -64,8 +64,8 @@ test("not offered after January 30, but the finished year stays in Mes rewinds",
   await expect(calendar(page)).toHaveCount(0);
   await page.evaluate(() => document.querySelector<HTMLDialogElement>("dialog[open]")?.close());
   await page.goto("./#p");
-  await page.getByRole("button", { name: "Mes rewinds" }).click();
-  await page.locator("dialog[open] [data-year='2026']").click();
+  await page.getByRole("link", { name: "Mes rewinds" }).click();
+  await page.locator("main [data-year='2026']").click();
   await expect(calendar(page)).toContainText("Du 1er janvier au 31 décembre, d’après tes séries enregistrées.");
 });
 

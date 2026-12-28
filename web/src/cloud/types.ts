@@ -2,6 +2,7 @@
 // Firebase itself is only downloaded on demand (session.ts).
 import type { Snapshot } from "../domain/model.ts";
 import type { CloudBackup } from "../domain/sync.ts";
+import { tr } from "../i18n.ts";
 
 /** Revision of the root document users/{uid}, readable in one read. */
 export interface CloudRootRevision { activeBackupId: string | null; lastSync: number | null }
@@ -18,6 +19,6 @@ export interface CloudStore {
 }
 
 export class CloudChangedError extends Error {
-  constructor() { super("La sauvegarde cloud a changé. Relance la synchronisation."); }
+  constructor() { super(tr("La sauvegarde cloud a changé. Relance la synchronisation.")); }
 }
 

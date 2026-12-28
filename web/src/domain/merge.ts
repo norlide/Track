@@ -10,6 +10,7 @@
 import type { Exercise, Goal, Snapshot, WorkoutRecord } from "./model.ts";
 import { validate } from "./snapshot.ts";
 import { exerciseCloudFields, goalCloudFields, recordCloudFields, type CloudFields } from "./sync.ts";
+import { LOCALE, tr } from "../i18n.ts";
 
 export type SnapshotMergeResult =
   /** renumberedRecords: old → new id of this device's sets that were renumbered. */
@@ -43,7 +44,7 @@ const sameExerciseAs = (a: Exercise, b: Exercise) =>
 
 const sortedKeys = (...maps: Map<number, unknown>[]) => [...new Set(maps.flatMap(m => [...m.keys()]))].sort((a, b) => a - b);
 const byId = <T extends { id: number }>(list: T[]) => new Map(list.map(x => [x.id, x]));
-const mediumDate = (ms: number) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(ms));
+const mediumDate = (ms: number) => new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium" }).format(new Date(ms));
 
 export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot): SnapshotMergeResult {
   try {
@@ -70,7 +71,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
         }
         if (r !== undefined && !sameExercise(r, l)) { renumberedExercises.push(l); mergedExercises.set(id, r); continue; }
       }
-      const kept = threeWay(b, l, r, sameExercise, () => `L'exercice « ${(l ?? r ?? b)!.name} » a été modifié sur les deux appareils.`);
+      const kept = threeWay(b, l, r, sameExercise, () => tr("L'exercice « {0} » a été modifié sur les deux appareils.", (l ?? r ?? b)!.name));
       if (kept !== undefined) mergedExercises.set(id, kept);
       if (l !== undefined && !exerciseIds.has(id)) exerciseIds.set(id, id);
     }
@@ -96,7 +97,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
         mergedRecords.set(id, r);
         continue;
       }
-      const kept = threeWay(b, l, r, sameRecord, () => `Une série du ${mediumDate((l ?? r ?? b)!.date)} a été modifiée sur les deux appareils.`);
+      const kept = threeWay(b, l, r, sameRecord, () => tr("Une série du {0} a été modifiée sur les deux appareils.", mediumDate((l ?? r ?? b)!.date)));
       if (kept !== undefined) mergedRecords.set(id, kept);
     }
     for (const record of recordsToRenumber) {
@@ -111,7 +112,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
       if (mergedExercises.has(exerciseId)) continue;
       const localOwn = exerciseIds.get(exerciseId) === exerciseId ? localExercises.get(exerciseId) : undefined;
       const revived = localOwn ?? remoteExercises.get(exerciseId) ?? baseExercises.get(exerciseId);
-      if (!revived) throw new MergeConflict("Des séries font référence à un exercice introuvable.");
+      if (!revived) throw new MergeConflict(tr("Des séries font référence à un exercice introuvable."));
       mergedExercises.set(exerciseId, revived);
     }
 
@@ -123,7 +124,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
     const goalIds = [...new Set([...baseGoals.keys(), ...localGoals.keys(), ...remoteGoals.keys()])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     const mergedGoals = goalIds.flatMap(id => {
       const kept = threeWay(baseGoals.get(id), localGoals.get(id), remoteGoals.get(id), sameGoal,
-        () => `L'objectif « ${(localGoals.get(id) ?? remoteGoals.get(id) ?? baseGoals.get(id))!.name} » a été modifié sur les deux appareils.`);
+        () => tr("L'objectif « {0} » a été modifié sur les deux appareils.", (localGoals.get(id) ?? remoteGoals.get(id) ?? baseGoals.get(id))!.name));
       return kept === undefined ? [] : [kept];
     }).map(goal =>
       // A goal linked to a deleted exercise stays, unlinked.
@@ -132,7 +133,7 @@ export function mergeSnapshots(base: Snapshot, local: Snapshot, remote: Snapshot
     // --- Profile and favorites ---
     const sameWeight = (a?: number | null, b?: number | null) => (a == null || b == null) ? a == b : Math.fround(a) === Math.fround(b);
     const bodyweight = threeWay<number | null>(base.currentBodyweightKg, local.currentBodyweightKg, remote.currentBodyweightKg, sameWeight,
-      () => `Le poids du corps a été modifié sur les deux appareils (${local.currentBodyweightKg} kg et ${remote.currentBodyweightKg} kg).`);
+      () => tr("Le poids du corps a été modifié sur les deux appareils ({0} kg et {1} kg).", local.currentBodyweightKg, remote.currentBodyweightKg));
     let favorites: number[] | null = null;
     if (local.favoriteRecordIds != null || remote.favoriteRecordIds != null) {
       const b = new Set(base.favoriteRecordIds ?? []);

@@ -3,6 +3,7 @@
 import { groupBy, type Exercise, type WorkoutRecord } from "./model.ts";
 import { calculatePerformance } from "./workout.ts";
 import { CATEGORIES } from "./catalog.ts";
+import { tr } from "../i18n.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const dayFormats = new Map<string, Intl.DateTimeFormat>();
@@ -27,9 +28,37 @@ export function groupWorkoutHistoryByDay(records: WorkoutRecord[], timeZone?: st
     .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
 }
 
+/** One day of training on an exercise, read as a session: its best set, and how it compares with the session before. */
+export interface WorkoutSession {
+  day: string;
+  /** In the order they were done. */
+  sets: WorkoutRecord[];
+  best: WorkoutRecord;
+  /** Best performance against the previous session's, in %; null for the first session. */
+  change: number | null;
+  /** Beat every session before it (the first one beats nothing). */
+  record: boolean;
+}
+
+/** The sessions of one exercise, the most recent first. */
+export function workoutSessions(exercise: Exercise, records: WorkoutRecord[], timeZone?: string): WorkoutSession[] {
+  let before = 0, highest = 0;
+  return groupWorkoutHistoryByDay(records.filter(r => r.exerciseId === exercise.id), timeZone).reverse().map(({ day, records: latestFirst }) => {
+    const sets = latestFirst.toReversed(), perfs = sets.map(r => calculatePerformance(exercise, r));
+    const top = Math.max(...perfs), session = {
+      day, sets, best: sets[perfs.indexOf(top)],
+      change: before > 0 ? Math.round((top / before - 1) * 100) || 0 : null,
+      record: highest > 0 && Math.fround(top) > Math.fround(highest),
+    };
+    before = top;
+    highest = Math.max(highest, top);
+    return session;
+  }).reverse();
+}
+
 export const CHART_RANGES = [
-  { key: "WEEK", label: "1 sem." }, { key: "MONTH", label: "1 mois" }, { key: "THREE_MONTHS", label: "3 mois" },
-  { key: "SIX_MONTHS", label: "6 mois" }, { key: "YEAR", label: "1 an" }, { key: "ALL", label: "Depuis tjs" },
+  { key: "WEEK", label: tr("1 sem.") }, { key: "MONTH", label: tr("1 mois") }, { key: "THREE_MONTHS", label: tr("3 mois") },
+  { key: "SIX_MONTHS", label: tr("6 mois") }, { key: "YEAR", label: tr("1 an") }, { key: "ALL", label: tr("Depuis tjs") },
 ] as const;
 export type ChartRange = typeof CHART_RANGES[number]["key"];
 
