@@ -7,13 +7,13 @@
 
 | | Latest version | Released | Downloads | |
 | --- | :---: | :---: | :---: | --- |
-| 📱 **Phone** (Android) | ![Android version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-version.json) | ![Android date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-date.json) | ![Android downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-downloads.json) | [Download the APK](https://github.com/vidgame/Track/releases/latest) |
-| 💻 **PC** (Windows) | ![PC version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-version.json) | ![PC date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-date.json) | ![PC downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-downloads.json) | [Download for PC](https://github.com/vidgame/Track/releases?q=pc-v&expanded=true) |
-| 🌐 **Web** (PWA, 1.1 RC) | ![Web version](https://img.shields.io/github/package-json/v/vidgame/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/vidgame/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://track.norlide.com/app/) |
+| 📱 **Phone** (Android) | ![Android version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fandroid-version.json) | ![Android date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fandroid-date.json) | ![Android downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fandroid-downloads.json) | [Download the APK](https://github.com/norlide/Track/releases/latest) |
+| 💻 **PC** (Windows) | ![PC version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fpc-version.json) | ![PC date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fpc-date.json) | ![PC downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnorlide%2FTrack%2Fstatut%2Fpc-downloads.json) | [Download for PC](https://github.com/norlide/Track/releases?q=pc-v&expanded=true) |
+| 🌐 **Web** (PWA, 1.1 RC) | ![Web version](https://img.shields.io/github/package-json/v/norlide/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/norlide/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://track.norlide.com/app/) |
 
-[![Last update](https://img.shields.io/github/last-commit/vidgame/Track/main?label=last%20update)](https://github.com/vidgame/Track/commits/main)
-[![CI](https://img.shields.io/github/actions/workflow/status/vidgame/Track/ci.yml?branch=main&label=CI)](https://github.com/vidgame/Track/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/vidgame/Track?label=license)](LICENSE)
+[![Last update](https://img.shields.io/github/last-commit/norlide/Track/main?label=last%20update)](https://github.com/norlide/Track/commits/main)
+[![CI](https://img.shields.io/github/actions/workflow/status/norlide/Track/ci.yml?branch=main&label=CI)](https://github.com/norlide/Track/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/norlide/Track?label=license)](LICENSE)
 
 </div>
 
@@ -35,7 +35,7 @@ No deployment-specific data lives in this repository. Before building:
    TRACK_WEBSITE_URL=https://your-site/
    GOOGLE_WEB_CLIENT_ID=xxxxxxxxxxxx-xxxxxxxx.apps.googleusercontent.com
    ```
-   Optional: `UPDATE_GITHUB_REPO=owner/repo` to change the repository used for updates (default `vidgame/Track`).
+   Optional: `UPDATE_GITHUB_REPO=owner/repo` to change the repository used for updates (default `norlide/Track`).
 3. **PC**: copy `track-desktop/firebase-config.example.json` to `track-desktop/firebase-config.json` and fill it in.
 4. **`security-tests/inspect-deployed-rules.cjs` script** (read-only view of the published rules): set the `FIREBASE_PROJECT_ID` environment variable.
 
