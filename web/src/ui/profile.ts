@@ -197,7 +197,7 @@ function drawSettings(main: HTMLElement) {
         <a class="action-row" href="${TERMS}" target="_blank" rel="noopener"><span class="grow">${tr("Conditions d’utilisation")}</span>${icon("chevron")}</a>
         <a class="action-row" href="${PRIVACY}" target="_blank" rel="noopener"><span class="grow">${tr("Politique de confidentialité")}</span>${icon("chevron")}</a>
       </section>
-      <p class="hint about">${tr("Track · logiciel libre (GPL-3.0) ·")} <a href="https://github.com/vidgame/Track">${tr("code source")}</a> ${tr("· version {0}", esc(versionLabel(__APP_VERSION__)))}</p>
+      <p class="hint about">${tr("Track · logiciel libre (GPL-3.0) ·")} <a href="https://github.com/norlide/Track">${tr("code source")}</a> ${tr("· version {0}", esc(versionLabel(__APP_VERSION__)))}</p>
     </div>`;
   drawCopies(main);
 }

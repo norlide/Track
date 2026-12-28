@@ -26,6 +26,6 @@ test("configuration: the page's own domain signs in when it is a Firebase Hostin
   assert.equal(authDomainFor(config, "track-44dc4.firebaseapp.com"), "track-44dc4.firebaseapp.com");
   assert.equal(authDomainFor(config, "track.norlide.com"), "track.norlide.com");
   assert.equal(authDomainFor({ ...config, projectId: "p-1", authDomain: "p-1.firebaseapp.com" }, "track.norlide.com"), "p-1.firebaseapp.com");
-  assert.equal(authDomainFor(config, "vidgame.github.io"), "track-44dc4.firebaseapp.com");
+  assert.equal(authDomainFor(config, "norlide.github.io"), "track-44dc4.firebaseapp.com");
   assert.equal(authDomainFor(config, "other.web.app"), "track-44dc4.firebaseapp.com");
 });

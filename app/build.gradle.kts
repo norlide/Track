@@ -27,7 +27,7 @@ val googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull
 // Il doit être public : l'app lit ses releases sans jeton.
 val updateGithubRepo = providers.gradleProperty("UPDATE_GITHUB_REPO").orNull
     ?: localProperties.getProperty("UPDATE_GITHUB_REPO")
-    ?: "vidgame/Track"
+    ?: "norlide/Track"
 
 val appVersionFile = file("src/main/assets/app_version.json")
 val appVersionLabel = appVersionFile

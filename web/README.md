@@ -122,14 +122,14 @@ Publier : dans `track-site/web-src`, `npm run build:app` (construit ce dossier e
 
 ### GitHub Pages
 
-Le workflow `.github/workflows/web.yml` teste (unitaires, émulateurs, Playwright), construit et publie aussi le site sur GitHub Pages à chaque push sur `main` qui touche `web/` (**Settings → Pages → Source : GitHub Actions**, `https://vidgame.github.io/Track/`).
+Le workflow `.github/workflows/web.yml` teste (unitaires, émulateurs, Playwright), construit et publie aussi le site sur GitHub Pages à chaque push sur `main` qui touche `web/` (**Settings → Pages → Source : GitHub Actions**, `https://norlide.github.io/Track/`).
 
 La configuration Firebase vient de la variable `TRACK_WEB_FIREBASE_CONFIG` (**Settings → Secrets and variables → Actions → Variables**) ; vide ou absente, c’est celle, publique, du projet `track-44dc4` (`TRACK_FIREBASE_WEB_CONFIG`) ; `off`, pas de cloud du tout. Une configuration copiée de `google-services.json` ne convient pas : sa clé API est réservée à l’app Android.
 
 Pour que la connexion Google marche sur GitHub Pages :
 
-- **Console Firebase → Authentication → Settings → Authorized domains** : ajouter `vidgame.github.io` (sans cela : `auth/unauthorized-domain`, et le profil propose l’adresse Firebase Hosting) ;
-- **Google Cloud → API et services → Identifiants** : si la clé API est restreinte, autoriser le référent `https://vidgame.github.io/*`.
+- **Console Firebase → Authentication → Settings → Authorized domains** : ajouter `norlide.github.io` (sans cela : `auth/unauthorized-domain`, et le profil propose l’adresse Firebase Hosting) ;
+- **Google Cloud → API et services → Identifiants** : si la clé API est restreinte, autoriser le référent `https://norlide.github.io/*`.
 
 Même ainsi, sur GitHub Pages seule la fenêtre pop-up est possible (le retour d’une redirection est perdu quand le stockage tiers est bloqué) : sur iPhone et dans l’app installée, préférer l’adresse Firebase Hosting. Les données du navigateur sont propres à chaque adresse : pour changer d’adresse, exporter depuis les paramètres puis importer, ou simplement se connecter (la sauvegarde cloud est rapatriée).
 

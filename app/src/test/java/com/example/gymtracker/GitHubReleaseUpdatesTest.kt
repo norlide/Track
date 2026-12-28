@@ -94,9 +94,9 @@ class GitHubReleaseUpdatesTest {
     }
 
     @Test fun repositoryNamesAreValidated() {
-        assertEquals("vidgame" to "Track", parseGitHubRepo("vidgame/Track"))
+        assertEquals("norlide" to "Track", parseGitHubRepo("norlide/Track"))
         assertEquals("o" to "r", parseGitHubRepo(" o/r.git "))
-        assertNull(parseGitHubRepo("vidgame"))
+        assertNull(parseGitHubRepo("norlide"))
         assertNull(parseGitHubRepo("a/b/c"))
         assertNull(parseGitHubRepo("a/../b"))
         assertNull(parseGitHubRepo("a/b?x=1"))

@@ -43,6 +43,6 @@ export function drawAccount(main: HTMLElement) {
       ${setting(tr("Effacer"), tr("Supprime tout ce que ce navigateur garde. Le cloud et le téléphone ne sont pas touchés."), `<button class="d-btn danger" data-erase>${tr("Effacer les données")}</button>`)}`)}
     ${group(tr("Application"), tr("Track web, version {0}.", esc(versionLabel(__APP_VERSION__))), `
       ${installed() ? "" : setting(tr("Installer Track"), tr("Dans sa propre fenêtre, et utilisable hors ligne."), `<button class="d-btn" data-install>${tr("Installer")}</button>`)}
-      <div class="d-links"><a href="${TERMS}" target="_blank" rel="noopener">${tr("Conditions d’utilisation")}</a><a href="${PRIVACY}" target="_blank" rel="noopener">${tr("Politique de confidentialité")}</a><a href="https://github.com/vidgame/Track">${tr("Code source (GPL-3.0)")}</a></div>`)}
+      <div class="d-links"><a href="${TERMS}" target="_blank" rel="noopener">${tr("Conditions d’utilisation")}</a><a href="${PRIVACY}" target="_blank" rel="noopener">${tr("Politique de confidentialité")}</a><a href="https://github.com/norlide/Track">${tr("Code source (GPL-3.0)")}</a></div>`)}
     </div>`;
 }

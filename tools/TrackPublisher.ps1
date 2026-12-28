@@ -101,7 +101,7 @@ function Get-AppUpdateRepo {
 
 $saved = if (Test-Path -LiteralPath $SettingsFile) { try { Get-Content -LiteralPath $SettingsFile -Raw | ConvertFrom-Json } catch { $null } }
 if (!$Repo) { $Repo = if ($saved -and $saved.repo) { [string]$saved.repo } else { Get-AppUpdateRepo } }
-if (!$Repo) { $Repo = 'vidgame/Track' }
+if (!$Repo) { $Repo = 'norlide/Track' }
 # Clé : réglage mémorisé, sinon keystore.properties du projet (convention du README), sinon %USERPROFILE%\.track.
 if (!$SigningProperties) {
     $SigningProperties = if ($saved -and $saved.signing) { [string]$saved.signing }
@@ -135,7 +135,7 @@ Initialize-SigningProperties
 
 function Assert-RepoName([string]$Name) {
     if ($Name -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') {
-        Stop-Publish "« $Name » n'est pas un dépôt GitHub valide." 'Écris-le sous la forme propriétaire/nom, par exemple vidgame/Track.'
+        Stop-Publish "« $Name » n'est pas un dépôt GitHub valide." 'Écris-le sous la forme propriétaire/nom, par exemple norlide/Track.'
     }
 }
 
@@ -148,7 +148,7 @@ function Assert-Repo {
     $push, $private, $branch = (($check.Output -join '').Trim()) -split "`t"
     if ($push -ne 'true') { Stop-Publish "Ton compte GitHub n'a pas le droit de publier dans $Repo." 'Choisis un dépôt dont tu es propriétaire ou collaborateur.' }
     if ($private -eq 'true') {
-        Stop-Publish "Le dépôt $Repo est privé : les téléphones ne pourraient pas télécharger l'APK." 'Publie dans un dépôt public (vidgame/Track).'
+        Stop-Publish "Le dépôt $Repo est privé : les téléphones ne pourraient pas télécharger l'APK." 'Publie dans un dépôt public (norlide/Track).'
     }
     $script:RepoBranch = $branch
 }
