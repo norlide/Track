@@ -46,7 +46,7 @@ export function homeView(main: HTMLElement) {
     <h1 class="sr-only">${tr("Accueil")}</h1>
     <header class="home-top"${searching ? " hidden" : ""}>
       <img class="home-logo" src="img/logo.webp" alt="Track">
-      <a class="badge-stage" href="#p/s" title="${tr("Version candidate 1.0 : dernières vérifications avant la version finale")}">${tr("Bêta")}</a>
+      <a class="badge-stage" href="#p/s" title="${tr("Version candidate 1.1 : dernières vérifications avant la version finale")}">${tr("Bêta")}</a>
       <a class="avatar" href="#p" aria-label="${tr("Profil et données")}">${account?.photo ? `<img src="${esc(account.photo)}" alt="" referrerpolicy="no-referrer">` : icon("user")}</a>
     </header>
     <section class="home-stats"${searching ? " hidden" : ""}>

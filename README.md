@@ -9,7 +9,7 @@
 | --- | :---: | :---: | :---: | --- |
 | 📱 **Phone** (Android) | ![Android version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-version.json) | ![Android date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-date.json) | ![Android downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fandroid-downloads.json) | [Download the APK](https://github.com/vidgame/Track/releases/latest) |
 | 💻 **PC** (Windows) | ![PC version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-version.json) | ![PC date](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-date.json) | ![PC downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvidgame%2FTrack%2Fstatut%2Fpc-downloads.json) | [Download for PC](https://github.com/vidgame/Track/releases?q=pc-v&expanded=true) |
-| 🌐 **Web** (PWA, 1.0 RC) | ![Web version](https://img.shields.io/github/package-json/v/vidgame/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/vidgame/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://track.norlide.com/app/) |
+| 🌐 **Web** (PWA, 1.1 RC) | ![Web version](https://img.shields.io/github/package-json/v/vidgame/Track/main?filename=web%2Fpackage.json&label=&color=2ea44f) | ![Last web change](https://img.shields.io/github/last-commit/vidgame/Track/main?path=web&label=&color=2ea44f) | ![No downloads](https://img.shields.io/badge/%E2%80%94-lightgrey) | [Open the web app](https://track.norlide.com/app/) |
 
 [![Last update](https://img.shields.io/github/last-commit/vidgame/Track/main?label=last%20update)](https://github.com/vidgame/Track/commits/main)
 [![CI](https://img.shields.io/github/actions/workflow/status/vidgame/Track/ci.yml?branch=main&label=CI)](https://github.com/vidgame/Track/actions/workflows/ci.yml)
@@ -21,7 +21,7 @@
 
 Android workout tracker (sessions, records, goals, step counter, Firebase cloud backup) and its PC companion `track-desktop` (native Rust application).
 
-A web version (PWA, 1.0 release candidate) is in [`web/`](web/README.md): workouts, records, goals and rest timer in the browser, JSON import/export, and two-way sync with the phone's cloud backup (same account, same Firestore data and security rules).
+A web version (PWA, 1.1 release candidate) is in [`web/`](web/README.md): workouts, records, goals and rest timer in the browser, JSON import/export, and two-way sync with the phone's cloud backup (same account, same Firestore data and security rules).
 
 The Android app and the website are written in French; English is available in beta (see [`docs/translation.md`](docs/translation.md)).
 
@@ -121,7 +121,7 @@ GitHub Actions CI (`.github/workflows/ci.yml`) runs the Android, PC and rules su
 - [`docs/export-chatgpt.md`](docs/export-chatgpt.md): export to ChatGPT and other AI assistants, and removal of the former connector.
 - [`security-tests/README.md`](security-tests/README.md): rules tests and administrator role.
 - [`track-desktop/README.md`](track-desktop/README.md): PC application.
-- [`web/README.md`](web/README.md): web version (PWA, 1.0 release candidate) and its architecture.
+- [`web/README.md`](web/README.md): web version (PWA, 1.1 release candidate) and its architecture.
 - [`CHANGELOG.md`](CHANGELOG.md): release notes (in French, as shown to users in the app).
 - [`docs/archive/`](docs/archive): former work logs.
 

@@ -191,7 +191,7 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   // desk/shell.ts
   "Minuteur": "Timer",
   "Track, accueil": "Track, home",
-  "Version candidate 1.0 : dernières vérifications avant la version finale": "Release candidate 1.0: final checks before the final version",
+  "Version candidate 1.1 : dernières vérifications avant la version finale": "Release candidate 1.1: final checks before the final version",
   "Bêta": "Beta",
   "Navigation principale": "Main navigation",
   "Repos": "Rest",

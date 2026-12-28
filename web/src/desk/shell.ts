@@ -28,7 +28,7 @@ export function drawShell(route: string, arg: string | undefined) {
     side.className = "d-side";
     side.innerHTML = `
       <div class="d-brand"><a href="#" aria-label="${tr("Track, accueil")}"><img src="img/logo.webp" alt=""></a>
-        <a class="badge-stage" href="#p/s" title="${tr("Version candidate 1.0 : dernières vérifications avant la version finale")}">${tr("Bêta")}</a></div>
+        <a class="badge-stage" href="#p/s" title="${tr("Version candidate 1.1 : dernières vérifications avant la version finale")}">${tr("Bêta")}</a></div>
       <nav aria-label="${tr("Navigation principale")}">${PAGES.map(([href, name, label]) =>
         `<a href="${href}" title="${label}">${icon(name)}<span>${label}</span></a>`).join("")}</nav>
       <section class="d-rest" aria-label="${tr("Repos")}">
