@@ -19,8 +19,8 @@ test("first visit: Track opens once the terms are accepted, and does not ask aga
   await expect(terms(page)).toBeVisible();
   await expect(terms(page).getByRole("checkbox")).not.toBeChecked();
   await expect(terms(page).getByRole("button", { name: "Continuer" })).toBeDisabled();
-  await expect(terms(page).getByRole("link", { name: "conditions d’utilisation" })).toHaveAttribute("href", /terms\.html$/);
-  await expect(terms(page).getByRole("link", { name: "politique de confidentialité" })).toHaveAttribute("href", /privacy\.html$/);
+  await expect(terms(page).getByRole("link", { name: "conditions d’utilisation" })).toHaveAttribute("href", /terms\.html#fr$/);
+  await expect(terms(page).getByRole("link", { name: "politique de confidentialité" })).toHaveAttribute("href", /privacy\.html#fr$/);
   // Neither Escape, a click outside, another page nor a reload goes past it.
   for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
   await expect(terms(page)).toBeVisible();

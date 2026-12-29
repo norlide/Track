@@ -86,3 +86,11 @@ test("a set is typed in English, and the data stays the same as in French", asyn
   // The muscle group is stored in French, as on the phone.
   expect(Buffer.concat(chunks).toString()).toMatch(/"category":\s*"Pecs"/);
 });
+
+test("in English, the terms, the privacy policy and the site open in English", async ({ page }) => {
+  await chooseEnglish(page);
+  await page.goto("./#p");
+  const legal = page.getByRole("navigation", { name: "Legal notice" });
+  for (const [name, path] of [["Terms", "terms.html"], ["Privacy", "privacy.html"], ["Track’s website", ""]])
+    await expect(legal.getByRole("link", { name, exact: true })).toHaveAttribute("href", `https://track-44dc4.web.app/en/${path}`);
+});

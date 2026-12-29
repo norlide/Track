@@ -52,5 +52,6 @@ The app is written in French; English is available in beta under
 ## Current limitations
 
 - The PC application (`track-desktop`) is not translated yet.
-- The website's legal pages and the GitHub release notes remain in French.
+- The GitHub release notes remain in French, and the Android app opens the
+  French legal pages (the website then follows the browser's language).
 - Saved data (exercise names, notes) is not translated.

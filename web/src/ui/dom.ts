@@ -1,6 +1,6 @@
 // Small helpers shared by every screen (same approach as LETEC+ web): views are HTML strings, every value goes
 // through esc(), and events are handled by delegation on data-action attributes (no inline handlers: CSP).
-import { PRIVACY_URL, SITE_URL, TERMS_URL } from "../domain/legal.ts";
+import { HOME_URL, PRIVACY_URL, TERMS_URL } from "../domain/legal.ts";
 import { LOCALE, lang, tr } from "../i18n.ts";
 
 export const $ = <T extends HTMLElement>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!;
@@ -51,7 +51,7 @@ const ICONS = {
 export type IconName = keyof typeof ICONS;
 /** Links to the public site, within one tap of the home screen and the profile (side bar on computers). */
 export const siteLinks = (className: string) => `<nav class="${className}" aria-label="${tr("Informations légales")}">
-  <a href="${TERMS_URL}" target="_blank" rel="noopener">${tr("Conditions")}</a><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tr("Confidentialité")}</a><a href="${SITE_URL}" target="_blank" rel="noopener">${tr("Site de Track")}</a></nav>`;
+  <a href="${TERMS_URL}" target="_blank" rel="noopener">${tr("Conditions")}</a><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tr("Confidentialité")}</a><a href="${HOME_URL}" target="_blank" rel="noopener">${tr("Site de Track")}</a></nav>`;
 
 export const icon = (name: IconName) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 

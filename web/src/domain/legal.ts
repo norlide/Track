@@ -1,15 +1,22 @@
 // Versions of the terms of use and privacy policy, and what the user accepted (LegalTerms.kt, issue #40).
 // The site track-44dc4.web.app publishes legal-version.json; the accepted versions are kept in the cloud, in
 // users/{uid}.legal_acceptance (the Firestore rules check its fields and impose a server timestamp).
+import { lang, type Lang } from "../i18n.ts";
 
 /** Versions accepted when the published file cannot be read (they follow track-site's legal-version.json). */
 export const BUNDLED_TERMS_VERSION = "2.3";
-export const BUNDLED_PRIVACY_VERSION = "2.2";
+export const BUNDLED_PRIVACY_VERSION = "2.4";
 export const LEGAL_ACCEPTANCE_FIELD = "legal_acceptance";
 /** Public site: presentation, terms, privacy policy, account deletion. */
 export const SITE_URL = "https://track-44dc4.web.app/";
-export const TERMS_URL = `${SITE_URL}terms.html`;
-export const PRIVACY_URL = `${SITE_URL}privacy.html`;
+/**
+ * The site's pages in the interface's language. Its French pages open in English in a browser that is not in French, unless
+ * the address ends with #fr (langue.js in track-site): the terms are then read in the language chosen in Track.
+ */
+export const sitePages = (language: Lang) => language === "en"
+  ? { home: `${SITE_URL}en/`, terms: `${SITE_URL}en/terms.html`, privacy: `${SITE_URL}en/privacy.html` }
+  : { home: `${SITE_URL}#fr`, terms: `${SITE_URL}terms.html#fr`, privacy: `${SITE_URL}privacy.html#fr` };
+export const { home: HOME_URL, terms: TERMS_URL, privacy: PRIVACY_URL } = sitePages(lang);
 export const LEGAL_VERSION_URL = `${SITE_URL}legal-version.json`;
 
 const VERSION = /^[0-9]{1,4}([.][0-9]{1,4}){0,2}$/;
