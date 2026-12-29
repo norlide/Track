@@ -20,7 +20,7 @@ function initial(): Lang {
     const kept: unknown = JSON.parse(localStorage.getItem(LANGUAGE_KEY) ?? "null");
     if (kept === "fr" || kept === "en") return kept;
   } catch { /* storage refused or unreadable */ }
-  return (document.cookie.match(/(?:^|; )norlide_lang=(fr|en)(?:;|$)/)?.[1] as Lang | undefined) ?? preferredLang(navigator.languages);
+  return (document.cookie.match(/(?:^|; )norlide_lang=(fr|en)(?:\.(?:new|keep))?(?:;|$)/)?.[1] as Lang | undefined) ?? preferredLang(navigator.languages);
 }
 /** Read once: changing it reloads the page, as the phone recreates its screen. */
 export const lang: Lang = typeof document === "undefined" ? "fr" : initial();
