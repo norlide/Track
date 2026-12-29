@@ -1,4 +1,4 @@
-// English, in beta: chosen in the settings, kept by the browser, on every screen, without French left over.
+// English, in beta: the browser's language or chosen in the settings, kept by the browser, on every screen, without French left over.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { importDemo } from "./helpers.ts";
@@ -29,6 +29,18 @@ test("the language is chosen in the settings and kept; French comes back", async
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.getByRole("heading", { name: "Paramètres" })).toBeVisible();
+});
+
+test.describe("browser in German", () => {
+  test.use({ locale: "de-DE" });
+  test("Track starts in English, and French once chosen is kept", async ({ page }) => {
+    await page.goto("./#p/s");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("button", { name: "Français" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Paramètres" })).toBeVisible();
+  });
 });
 
 for (const [name, width, height] of [["phone", 320, 568], ["computer", 1280, 800]] as const) {

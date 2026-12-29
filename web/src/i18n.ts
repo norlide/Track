@@ -10,11 +10,20 @@ export const LANGUAGES: { tag: Lang; name: string; beta: boolean }[] = [
 /** Device preference, not part of the account: kept even when the site's data is erased. */
 export const LANGUAGE_KEY = "track.language";
 
-function stored(): Lang {
-  try { return JSON.parse(globalThis.localStorage?.getItem(LANGUAGE_KEY) ?? "null") === "en" ? "en" : "fr"; } catch { return "fr"; }
+/** The first of the browser's languages that Track speaks; English when it speaks none of them. */
+export const preferredLang = (languages: readonly string[]): Lang =>
+  languages.map(tag => tag.toLowerCase().split("-")[0]).find((tag): tag is Lang => tag === "fr" || tag === "en") ?? "en";
+
+/** The language chosen in the settings, else on another norlide.com site (cookie of langue.js in track-site), else the browser's. */
+function initial(): Lang {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(LANGUAGE_KEY) ?? "null");
+    if (kept === "fr" || kept === "en") return kept;
+  } catch { /* storage refused or unreadable */ }
+  return (document.cookie.match(/(?:^|; )norlide_lang=(fr|en)(?:;|$)/)?.[1] as Lang | undefined) ?? preferredLang(navigator.languages);
 }
 /** Read once: changing it reloads the page, as the phone recreates its screen. */
-export const lang: Lang = typeof document === "undefined" ? "fr" : stored();
+export const lang: Lang = typeof document === "undefined" ? "fr" : initial();
 /** British English: day before month and 24 h, as in French. */
 export const LOCALE = lang === "en" ? "en-GB" : "fr-FR";
 /** After a number: "34 %" in French, "34%" in English. */
@@ -23,6 +32,8 @@ export const PERCENT = lang === "en" ? "%" : " %";
 export function setLang(next: Lang) {
   if (next === lang) return;
   try { localStorage.setItem(LANGUAGE_KEY, JSON.stringify(next)); } catch { return; }
+  // The site and the other norlide.com pages follow this choice for six months (privacy policy, section 14).
+  if (/(^|\.)norlide\.com$/.test(location.hostname)) document.cookie = `norlide_lang=${next}; Domain=norlide.com; Path=/; Max-Age=15552000; SameSite=Lax; Secure`;
   location.reload();
 }
 

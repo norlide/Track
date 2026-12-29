@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { ENGLISH } from "./i18n/en.ts";
-import { lang, plural, tr } from "./i18n.ts";
+import { lang, plural, preferredLang, tr } from "./i18n.ts";
 
 const TEXT = String.raw`"(?:[^"\\]|\\.)*"`;
 const CALLS = [new RegExp(String.raw`(?<![\w.])(?:tr|trKey|ex)\((${TEXT})`, "g"), new RegExp(String.raw`(?<![\w.])plural\([^"]*?, (${TEXT}), (${TEXT})[,)]`, "g")];
@@ -33,7 +33,12 @@ test("a translation keeps the placeholders, and has no French spacing", () => {
   }
 });
 
-test("French is the default language, and its texts are shown as written", () => {
+test("the browser's first language that Track speaks is used, else English", () => {
+  for (const [languages, expected] of [[["fr-BE", "en"], "fr"], [["en-US", "fr"], "en"], [["nl-BE", "fr-BE", "en"], "fr"], [["de-DE"], "en"], [["fy"], "en"], [[], "en"]] as const)
+    assert.equal(preferredLang(languages), expected, languages.join());
+});
+
+test("outside a browser the texts are French, and its texts are shown as written", () => {
   assert.equal(lang, "fr");
   assert.equal(tr("Aperçu {0} sur {1}", 2, 3), "Aperçu 2 sur 3");
   assert.equal(tr("Il y a {0} mois@@un mois", 1), "Il y a 1 mois");
