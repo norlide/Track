@@ -4,7 +4,7 @@
 import { lang, type Lang } from "../i18n.ts";
 
 /** Versions accepted when the published file cannot be read (they follow track-site's legal-version.json). */
-export const BUNDLED_TERMS_VERSION = "2.3";
+export const BUNDLED_TERMS_VERSION = "2.4";
 export const BUNDLED_PRIVACY_VERSION = "2.4";
 export const LEGAL_ACCEPTANCE_FIELD = "legal_acceptance";
 /** Public site: presentation, terms, privacy policy, account deletion. */
