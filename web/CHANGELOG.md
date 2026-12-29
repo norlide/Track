@@ -10,7 +10,7 @@ Nouvelle interface, nouveaux rewinds et anglais en bêta. La pastille « Bêta �
 - Accueil : le bouton + d’un exercice note une série sans ouvrir sa fiche.
 - Noter une série : le poids se tape au clavier, les répétitions partent de 8 et se règlent avec − et + ou au clavier. Track dit en direct ce que vaut la série, et si c’est un record.
 - Effort d’une série : RIR ou RPE, au choix, directement sous les répétitions (un seul des deux par série). L’interrupteur « Mode pro » disparaît.
-- Anglais, en bêta : Paramètres > Langue. Le choix est gardé par ce navigateur ; les exercices et les notes déjà enregistrés gardent leur texte.
+- Anglais, en bêta : Track s’ouvre dans la langue du navigateur (en anglais s’il n’est ni en français ni en anglais), et la langue se change dans Paramètres > Langue. Le choix est gardé par ce navigateur ; les exercices et les notes déjà enregistrés gardent leur texte. Les conditions et la politique de confidentialité s’ouvrent aussi en anglais.
 - Historique d’un exercice : une ligne par séance avec ses séries et son évolution par rapport à la précédente ; un tableau, une colonne par série, sur ordinateur.
 - Records : cartes plus grandes, avec le favori et la coupe ; sur ordinateur, la courbe de chaque record et les trois derniers mis en avant.
 - Mes rewinds s’ouvre depuis le profil, sur téléphone comme sur ordinateur.

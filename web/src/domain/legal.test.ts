@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BUNDLED_PRIVACY_VERSION, BUNDLED_TERMS_VERSION, cloudLegalFields, compareLegalVersions, isNewerLegalAcceptance, isValidLegalVersion,
-  legalStatus, legalVersionsToAccept, newestLegalAcceptance, parseCloudLegalAcceptance, parsePublishedLegalVersion, requiredVersions,
+  legalStatus, legalVersionsToAccept, newestLegalAcceptance, parseCloudLegalAcceptance, parsePublishedLegalVersion, requiredVersions, sitePages,
   type LegalAcceptance } from "./legal.ts";
 
 const published20 = `{ "schema": 1, "terms": "2.0", "privacy": "2.0", "termsUpdatedAt": "2026-12-04",
@@ -81,4 +81,10 @@ test("versions to accept, cloud fields", () => {
   assert.equal(parseCloudLegalAcceptance(fields, null)?.acceptedAtMillis, 1234);
   assert.equal(parseCloudLegalAcceptance(null, null), null);
   assert.equal(parseCloudLegalAcceptance({ terms_version: "2.0" }, null), null);
+});
+
+test("the site's pages open in the interface's language", () => {
+  assert.deepEqual(Object.values(sitePages("en")).map(url => new URL(url).pathname), ["/en/", "/en/terms.html", "/en/privacy.html"]);
+  // #fr: langue.js on the site then leaves the page in French, whatever the browser's languages.
+  assert.deepEqual(Object.values(sitePages("fr")).map(url => url.replace(new URL(url).origin, "")), ["/#fr", "/terms.html#fr", "/privacy.html#fr"]);
 });

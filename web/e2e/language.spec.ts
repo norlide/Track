@@ -1,4 +1,4 @@
-// English, in beta: chosen in the settings, kept by the browser, on every screen, without French left over.
+// English, in beta: the browser's language or chosen in the settings, kept by the browser, on every screen, without French left over.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { importDemo } from "./helpers.ts";
@@ -29,6 +29,18 @@ test("the language is chosen in the settings and kept; French comes back", async
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.getByRole("heading", { name: "Paramètres" })).toBeVisible();
+});
+
+test.describe("browser in German", () => {
+  test.use({ locale: "de-DE" });
+  test("Track starts in English, and French once chosen is kept", async ({ page }) => {
+    await page.goto("./#p/s");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("button", { name: "Français" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Paramètres" })).toBeVisible();
+  });
 });
 
 for (const [name, width, height] of [["phone", 320, 568], ["computer", 1280, 800]] as const) {
@@ -73,4 +85,12 @@ test("a set is typed in English, and the data stays the same as in French", asyn
   for await (const chunk of await (await download).createReadStream()) chunks.push(chunk as Buffer);
   // The muscle group is stored in French, as on the phone.
   expect(Buffer.concat(chunks).toString()).toMatch(/"category":\s*"Pecs"/);
+});
+
+test("in English, the terms, the privacy policy and the site open in English", async ({ page }) => {
+  await chooseEnglish(page);
+  await page.goto("./#p");
+  const legal = page.getByRole("navigation", { name: "Legal notice" });
+  for (const [name, path] of [["Terms", "terms.html"], ["Privacy", "privacy.html"], ["Track’s website", ""]])
+    await expect(legal.getByRole("link", { name, exact: true })).toHaveAttribute("href", `https://track-44dc4.web.app/en/${path}`);
 });

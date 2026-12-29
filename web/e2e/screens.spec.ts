@@ -336,7 +336,7 @@ test("the terms, the privacy policy and the public site are one tap away, on pho
   const expectLinks = async (label: string) => {
     const legal = page.getByRole("navigation", { name: "Informations légales" });
     await expect(legal, label).toHaveCount(1);
-    for (const [name, path] of [["Conditions", "terms.html"], ["Confidentialité", "privacy.html"], ["Site de Track", ""]]) {
+    for (const [name, path] of [["Conditions", "terms.html#fr"], ["Confidentialité", "privacy.html#fr"], ["Site de Track", "#fr"]]) {
       const link = legal.getByRole("link", { name, exact: true });
       await expect(link, label).toHaveAttribute("href", `https://track-44dc4.web.app/${path}`);
       // Really reachable: nothing (floating button, bottom bar) lies over it. click scrolls to the link by itself, and
