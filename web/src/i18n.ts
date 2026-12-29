@@ -32,8 +32,8 @@ export const PERCENT = lang === "en" ? "%" : " %";
 export function setLang(next: Lang) {
   if (next === lang) return;
   try { localStorage.setItem(LANGUAGE_KEY, JSON.stringify(next)); } catch { return; }
-  // The site and the other norlide.com pages follow this choice for six months (privacy policy, section 14).
-  if (/(^|\.)norlide\.com$/.test(location.hostname)) document.cookie = `norlide_lang=${next}; Domain=norlide.com; Path=/; Max-Age=15552000; SameSite=Lax; Secure`;
+  // The site and the other norlide.com pages follow this choice until the browser closes (privacy policy, section 14).
+  if (/(^|\.)norlide\.com$/.test(location.hostname)) document.cookie = `norlide_lang=${next}; Domain=norlide.com; Path=/; SameSite=Lax; Secure`;
   location.reload();
 }
 
