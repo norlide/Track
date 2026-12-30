@@ -338,7 +338,7 @@ test("the terms, the privacy policy and the public site are one tap away, on pho
     await expect(legal, label).toHaveCount(1);
     for (const [name, path] of [["Conditions", "terms.html#fr"], ["Confidentialité", "privacy.html#fr"], ["Site de Track", "#fr"]]) {
       const link = legal.getByRole("link", { name, exact: true });
-      await expect(link, label).toHaveAttribute("href", `https://track-44dc4.web.app/${path}`);
+      await expect(link, label).toHaveAttribute("href", `https://track.norlide.com/${path}`);
       // Really reachable: nothing (floating button, bottom bar) lies over it. click scrolls to the link by itself, and
       // starts again when the screen is redrawn meanwhile (scrollIntoViewIfNeeded would fail).
       await link.click({ trial: true });

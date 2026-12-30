@@ -92,5 +92,5 @@ test("in English, the terms, the privacy policy and the site open in English", a
   await page.goto("./#p");
   const legal = page.getByRole("navigation", { name: "Legal notice" });
   for (const [name, path] of [["Terms", "terms.html"], ["Privacy", "privacy.html"], ["Track’s website", ""]])
-    await expect(legal.getByRole("link", { name, exact: true })).toHaveAttribute("href", `https://track-44dc4.web.app/en/${path}`);
+    await expect(legal.getByRole("link", { name, exact: true })).toHaveAttribute("href", `https://track.norlide.com/en/${path}`);
 });
