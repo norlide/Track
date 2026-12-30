@@ -126,7 +126,7 @@ Elle ne reçoit plus de nouvelles versions : l’app y affiche seulement « Trac
 
 Elle n’est republiée qu’à la main (**Actions → Site web → Run workflow**).
 
-La configuration Firebase du build vient de `VITE_TRACK_FIREBASE_CONFIG` : vide ou absente, c’est celle, publique, du projet `track-44dc4` (`TRACK_FIREBASE_WEB_CONFIG`) ; `off`, pas de cloud du tout. Une configuration copiée de `google-services.json` ne convient pas : sa clé API est réservée à l’app Android.
+La configuration Firebase du build vient de `VITE_TRACK_FIREBASE_CONFIG` (dans le workflow « Site web », la variable de dépôt facultative `TRACK_WEB_FIREBASE_CONFIG`) : vide ou absente, c’est celle, publique, du projet `track-44dc4` (`TRACK_FIREBASE_WEB_CONFIG`) ; `off`, pas de cloud du tout. Une configuration copiée de `google-services.json` ne convient pas : sa clé API est réservée à l’app Android.
 
 Les règles Firestore n’ont pas à changer : le site écrit comme le téléphone.
 
