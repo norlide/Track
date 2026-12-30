@@ -379,6 +379,10 @@ nav.bottom a.live span { color: var(--orange); font-variant-numeric: tabular-num
 .drop-zone strong { font-size: 22px; }
 .drop-zone span { color: var(--gray); }
 .notice { border: 1px solid color-mix(in srgb, var(--orange) 60%, transparent); background: color-mix(in srgb, var(--orange) 10%, var(--card)); }
+#moved { margin: 16px; }
+#moved p { margin: 0 0 12px; }
+#moved .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+#moved .btn { text-decoration: none; }
 
 /* ---------- terms of use (LegalAcceptanceUi.kt) ---------- */
 .switch.legal { align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--gray); }

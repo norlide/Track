@@ -29,8 +29,8 @@ export const TRACK_FIREBASE_WEB_CONFIG: Readonly<CloudConfig> = {
   appId: "1:160673095173:web:fb1ac4e55c84f13e10066c",
 };
 
-/** Address of the web app on Firebase Hosting, where Google sign-in works on every browser (see authDomainFor). */
-export const HOSTED_APP_URL = "https://track-44dc4.web.app/app/";
+/** Address of the web app, where Google sign-in works on every browser (see authDomainFor). */
+export const HOSTED_APP_URL = "https://track.norlide.com/app/";
 
 /**
  * `VITE_TRACK_FIREBASE_CONFIG`: empty or absent, Track's own project; "off", no cloud features (tests); otherwise
@@ -42,7 +42,7 @@ export function resolveCloudConfig(text: string | undefined): CloudConfig | null
   return value ? parseCloudConfig(value) : { ...TRACK_FIREBASE_WEB_CONFIG };
 }
 
-/** Custom domains connected to a project's Firebase Hosting site: they serve the sign-in helper pages too. */
+/** Custom domains of a project that serve the sign-in helper pages too (track-site relays them to Firebase). */
 const CUSTOM_HOSTS: Readonly<Record<string, string>> = { "track.norlide.com": "track-44dc4" };
 
 /**

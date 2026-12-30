@@ -107,7 +107,7 @@ As a safeguard, the Android app and `TrackPublisher.ps1` ignore `pc-…` tags an
 - Web (PWA): `cd web && npm ci && npm test && npm run build`
 - Firestore rules, on the local emulator (Java 25 and `firebase-tools` required): `cd security-tests && npm test`
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs the Android, PC and rules suites on every pull request and on `main`; the web version has its own workflow (`.github/workflows/web.yml`: tests, end-to-end tests, cloud tests on the emulators and GitHub Pages deployment).
+GitHub Actions CI (`.github/workflows/ci.yml`) runs the Android, PC and rules suites on every pull request and on `main`; the web version has its own workflow (`.github/workflows/web.yml`: tests, end-to-end tests, cloud tests on the emulators). The `track-site` repository publishes the tested version at https://track.norlide.com/app/.
 
 ## Data and privacy
 

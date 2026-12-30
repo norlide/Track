@@ -1,5 +1,6 @@
 name: Site web
-# Track web (PWA, 1.1 release candidate, web/): tests, build and GitHub Pages deployment. Same pipeline as the LETEC+ website.
+# Track web (PWA, 1.1 release candidate, web/): tests and build. norlide/track-site publishes it at
+# https://track.norlide.com/app/, from the last commit of main for which this workflow succeeded.
 on:
   push:
     branches: [main]
@@ -46,7 +47,7 @@ jobs:
           name: e2e-results
           path: web/test-results
           retention-days: 7
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
@@ -82,8 +83,9 @@ jobs:
           path: web/test-results
           retention-days: 7
 
+  # The old address (norlide.github.io/Track), which only says that the app has moved (web/src/moved.ts): by hand only.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: [build, cloud]
     runs-on: ubuntu-latest
     permissions:

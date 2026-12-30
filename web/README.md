@@ -48,7 +48,7 @@ Points de sécurité :
 
 ## Choix d’architecture
 
-- **Même pile que LETEC+ web** (Vite + TypeScript, sans framework, service worker en JS simple, CSP en `<meta>`, tests `node --test`, publication GitHub Pages).
+- **Même pile que LETEC+ web** (Vite + TypeScript, sans framework, service worker en JS simple, CSP en `<meta>`, tests `node --test`).
 - **La logique métier est un portage fichier par fichier du Kotlin**, dans `src/domain/`, avec les mêmes noms de fonctions et la source citée en tête de chaque fichier :
 
   | TypeScript | Kotlin |
@@ -105,9 +105,9 @@ Dans ce mode, « Se connecter avec Google » connecte un compte simulé (choisi 
 
 ## Mettre en ligne
 
-### Adresse recommandée : Firebase Hosting (`https://track-44dc4.web.app/app/`)
+### Adresse : `https://track.norlide.com/app/`
 
-La connexion Google ne marche que sur les domaines autorisés de Firebase Authentication. `track-44dc4.web.app` l’est d’office : la PWA y est servie sous `/app/` par le site public (dépôt `track-site`).
+La connexion Google ne marche que sur les domaines autorisés de Firebase Authentication. `track.norlide.com` l’est : la PWA y est servie sous `/app/` par le site public (dépôt `track-site`, sur Cloudflare Pages). La copie `https://track-44dc4.web.app/app/`, sur Firebase Hosting, marche aussi.
 
 Un réglage reste à faire une fois, sinon Google répond `redirect_uri_mismatch` (seul `track-44dc4.firebaseapp.com` est autorisé au départ) : **Google Cloud → API et services → Identifiants → ID client OAuth de type application Web → URI de redirection autorisés**, ajouter `https://track-44dc4.web.app/__/auth/handler`.
 
@@ -118,20 +118,15 @@ Sur ce domaine, le site se sert lui-même des pages de connexion de Firebase (`/
 
 Le SDK Firebase est téléchargé dès que la carte de connexion s’affiche, pour que la fenêtre Google s’ouvre au moment même du clic (Safari et l’iPhone bloquent une fenêtre ouverte après un téléchargement).
 
-Publier : dans `track-site/web-src`, `npm run build:app` (construit ce dossier et le copie dans `public/app/`), puis `firebase deploy --only hosting --project track-44dc4`.
+Publier : rien à copier. `track-site` construit lui-même le dernier commit de `main` dont le workflow `web.yml` a réussi, une fois par jour, ou tout de suite avec **Actions → Cloudflare Pages → Run workflow** dans ce dépôt-là. La copie Firebase est mise à jour par `firebase deploy --only hosting --project track-44dc4`, lancé dans `track-site`.
 
-### GitHub Pages
+### Ancienne adresse : GitHub Pages (`https://norlide.github.io/Track/`)
 
-Le workflow `.github/workflows/web.yml` teste (unitaires, émulateurs, Playwright), construit et publie aussi le site sur GitHub Pages à chaque push sur `main` qui touche `web/` (**Settings → Pages → Source : GitHub Actions**, `https://norlide.github.io/Track/`).
+Elle ne reçoit plus de nouvelles versions : l’app y affiche seulement « Track web a déménagé » (`src/moved.ts`), avec l’export et le lien. Pas de redirection : les données du navigateur sont propres à chaque adresse, et celles d’une personne sans compte n’existent que là. Avec un compte, il suffit de se connecter à la nouvelle adresse.
 
-La configuration Firebase vient de la variable `TRACK_WEB_FIREBASE_CONFIG` (**Settings → Secrets and variables → Actions → Variables**) ; vide ou absente, c’est celle, publique, du projet `track-44dc4` (`TRACK_FIREBASE_WEB_CONFIG`) ; `off`, pas de cloud du tout. Une configuration copiée de `google-services.json` ne convient pas : sa clé API est réservée à l’app Android.
+Elle n’est republiée qu’à la main (**Actions → Site web → Run workflow**).
 
-Pour que la connexion Google marche sur GitHub Pages :
-
-- **Console Firebase → Authentication → Settings → Authorized domains** : ajouter `norlide.github.io` (sans cela : `auth/unauthorized-domain`, et le profil propose l’adresse Firebase Hosting) ;
-- **Google Cloud → API et services → Identifiants** : si la clé API est restreinte, autoriser le référent `https://norlide.github.io/*`.
-
-Même ainsi, sur GitHub Pages seule la fenêtre pop-up est possible (le retour d’une redirection est perdu quand le stockage tiers est bloqué) : sur iPhone et dans l’app installée, préférer l’adresse Firebase Hosting. Les données du navigateur sont propres à chaque adresse : pour changer d’adresse, exporter depuis les paramètres puis importer, ou simplement se connecter (la sauvegarde cloud est rapatriée).
+La configuration Firebase du build vient de `VITE_TRACK_FIREBASE_CONFIG` : vide ou absente, c’est celle, publique, du projet `track-44dc4` (`TRACK_FIREBASE_WEB_CONFIG`) ; `off`, pas de cloud du tout. Une configuration copiée de `google-services.json` ne convient pas : sa clé API est réservée à l’app Android.
 
 Les règles Firestore n’ont pas à changer : le site écrit comme le téléphone.
 
