@@ -119,7 +119,7 @@ GitHub Actions CI (`.github/workflows/ci.yml`) runs the Android, PC and rules su
 - [`docs/estimation-1rm.md`](docs/estimation-1rm.md): shared definition of the estimated 1RM (Android and PC).
 - [`docs/translation.md`](docs/translation.md): app language (English in beta) and adding translations.
 - [`docs/export-chatgpt.md`](docs/export-chatgpt.md): export to ChatGPT and other AI assistants, and removal of the former connector.
-- [`security-tests/README.md`](security-tests/README.md): rules tests and administrator role.
+- [`security-tests/README.md`](security-tests/README.md): rules tests, **deploying the rules** (by hand) and administrator role.
 - [`track-desktop/README.md`](track-desktop/README.md): PC application.
 - [`web/README.md`](web/README.md): web version (PWA, 1.1 release candidate) and its architecture.
 - [`CHANGELOG.md`](CHANGELOG.md): release notes (in French, as shown to users in the app).
