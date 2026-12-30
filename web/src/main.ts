@@ -27,6 +27,8 @@ import { drawAccount } from "./desk/account.ts";
 import { keepLoadedFiles, watchForUpdates } from "./update.ts";
 import { acceptFiles } from "./ui/fileOpen.ts";
 import { askForTerms } from "./ui/terms.ts";
+import { exportData } from "./ui/profile.ts";
+import { showMoved } from "./moved.ts";
 import { lang, tr } from "./i18n.ts";
 
 document.documentElement.lang = lang;
@@ -136,6 +138,7 @@ function queueRedraw() {
 store.load().catch(() => {
   document.body.insertAdjacentHTML("afterbegin", `<p class="card notice" style="margin:16px">${tr("Ce navigateur refuse le stockage local (navigation privée ?) : tes données ne seront pas conservées.")}</p>`);
 }).finally(() => {
+  showMoved(exportData);
   render();
   const session = cloud.resume().catch(() => {});
   // Nothing is opened over the terms: a file or the rewind waits for the agreement.
